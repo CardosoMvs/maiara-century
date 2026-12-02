@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CENTURY 30 m — Carbono nos estados e no Neossolo Litólico</title>
+<meta name="description" content="Análise das saídas mensais do modelo CENTURY em 30 m (1960–2024) para AL, PE e SE, incluindo recortes de Neossolo Litólico. Cada variável em gráficos próprios.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme: light;
+    --plane:#f9f9f9;
+    --surface-1:#ffffff;
+    --surface-2:#f4f4f4;
+    --text-primary:#191919;
+    --text-secondary:#666666;
+    --grid:#e7e7e7;
+    --axis:#c2c2c2;
+    --border:rgba(11,11,11,.10);
+    --estado:#257de0;
+    --neossolo:#f47230;
+    --accent:#257de0;
+    --chip:#eef4fd;
+    --shadow:0 1px 2px rgba(11,11,11,.04), 0 8px 24px rgba(11,11,11,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme: dark;
+      --plane:#0b0b0b;
+      --surface-1:#191919;
+      --surface-2:#202020;
+      --text-primary:#efefef;
+      --text-secondary:#9c9c9c;
+      --grid:#303030;
+      --axis:#474747;
+      --border:rgba(255,255,255,.10);
+      --estado:#338ced;
+      --neossolo:#e76624;
+      --accent:#338ced;
+      --chip:#1d2b3c;
+      --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --plane:#0b0b0b;
+    --surface-1:#191919;
+    --surface-2:#202020;
+    --text-primary:#efefef;
+    --text-secondary:#9c9c9c;
+    --grid:#303030;
+    --axis:#474747;
+    --border:rgba(255,255,255,.10);
+    --estado:#338ced;
+    --neossolo:#e76624;
+    --accent:#338ced;
+    --chip:#1d2b3c;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.4);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:76px}
+  body{
+    margin:0; background:var(--plane); color:var(--text-primary);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 clamp(16px,3vw,32px)}
+
+  /* top bar */
+  .topbar{
+    position:sticky; top:0; z-index:40; backdrop-filter:saturate(1.4) blur(10px);
+    background:color-mix(in srgb, var(--plane) 86%, transparent);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar .wrap{display:flex; align-items:center; gap:18px; height:58px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:650; letter-spacing:-.01em; white-space:nowrap}
+  .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)}
+  .nav{display:flex; gap:2px; margin-left:auto; overflow-x:auto; scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{color:var(--text-secondary); font-size:12.5px; padding:7px 9px; border-radius:8px; white-space:nowrap}
+  .nav a:hover{color:var(--text-primary); background:var(--surface-2); text-decoration:none}
+  .theme-btn{
+    flex:none; border:1px solid var(--border); background:var(--surface-1); color:var(--text-primary);
+    width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:16px;line-height:1;
+    display:grid;place-items:center;
+  }
+  .theme-btn:hover{background:var(--surface-2)}
+
+  /* hero */
+  .hero{padding:clamp(40px,7vw,78px) 0 20px}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:650;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--text-secondary);
+    margin-bottom:16px;
+  }
+  .eyebrow::before{content:""; width:24px; height:1px; background:var(--axis)}
+  h1{font-size:clamp(30px,5vw,52px); line-height:1.06; letter-spacing:-.03em; margin:0 0 18px; font-weight:700; max-width:920px}
+  .lede{font-size:clamp(16px,1.7vw,19px); color:var(--text-secondary); max-width:800px; margin:0}
+  .lede strong{color:var(--text-primary); font-weight:600}
+
+  .hero-figure{margin:32px 0 0; display:flex; flex-wrap:wrap; align-items:flex-end; gap:clamp(24px,4vw,56px)}
+  .hero-number{font-size:clamp(48px,7vw,74px); line-height:.95; font-weight:700; letter-spacing:-.04em}
+  .hero-number small{display:block; font-size:13px; font-weight:500; letter-spacing:0; color:var(--text-secondary); margin-top:10px}
+
+  .kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:clamp(24px,4vw,38px) 0 0}
+  .kpi{background:var(--surface-1); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow)}
+  .kpi .k-label{font-size:12px; color:var(--text-secondary); letter-spacing:.02em}
+  .kpi .k-value{font-size:clamp(20px,2.4vw,28px); font-weight:650; letter-spacing:-.02em; margin-top:2px}
+  .kpi .k-sub{font-size:12px; color:var(--text-secondary); margin-top:2px}
+
+  /* sections */
+  section{padding:clamp(38px,5vw,60px) 0 8px}
+  .section-head{display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 24px; margin-bottom:18px}
+  .section-head .titles{flex:1 1 460px; min-width:260px}
+  .section-head h2{font-size:clamp(21px,2.6vw,28px); letter-spacing:-.02em; margin:0; font-weight:650}
+  .section-head p{margin:6px 0 0; color:var(--text-secondary); max-width:760px; font-size:14px}
+
+  /* variable checkboxes */
+  .checks{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:8px}
+  .check{
+    display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--border);
+    border-radius:10px; background:var(--surface-1); cursor:pointer; font-size:13.5px; user-select:none;
+  }
+  .check:hover{background:var(--surface-2)}
+  .check input{accent-color:var(--accent); width:16px; height:16px; flex:none; cursor:pointer}
+  .check .code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:13px; font-weight:650}
+  .check .u{margin-left:auto; color:var(--text-secondary); font-size:11px; white-space:nowrap}
+
+  .toolbar{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 16px}
+  .toolbar label{font-size:12.5px; color:var(--text-secondary)}
+  select{
+    font:inherit; font-size:13.5px; color:var(--text-primary); background:var(--surface-1);
+    border:1px solid var(--border); border-radius:9px; padding:7px 30px 7px 10px; cursor:pointer;
+    appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--text-secondary) 50%),linear-gradient(135deg,var(--text-secondary) 50%,transparent 50%);
+    background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%; background-size:5px 5px; background-repeat:no-repeat;
+  }
+  select:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .btn{
+    font:inherit; font-size:13px; color:var(--text-primary); background:var(--surface-1);
+    border:1px solid var(--border); border-radius:9px; padding:7px 12px; cursor:pointer;
+  }
+  .btn:hover{background:var(--surface-2)}
+  .btn[aria-expanded="true"]{background:var(--chip); border-color:color-mix(in srgb,var(--accent) 30%,var(--border))}
+
+  .legend{display:flex; flex-wrap:wrap; gap:18px; align-items:center; font-size:13px; color:var(--text-secondary); margin:0 0 10px}
+  .legend .item{display:inline-flex; align-items:center; gap:8px}
+  .legend .line{width:18px; height:3px; border-radius:2px; background:var(--estado)}
+  .legend .line.neossolo{background:var(--neossolo)}
+
+  /* blocks per variable */
+  .var-block{margin-top:26px; padding-top:22px; border-top:1px solid var(--border)}
+  .var-block:first-child{border-top:0; margin-top:0; padding-top:0}
+  .block-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin:0 2px 4px}
+  .block-head h3{font-size:16px; margin:0; font-weight:650; letter-spacing:-.01em}
+  .block-head .unit{font-size:12px; color:var(--text-secondary)}
+  .block-head .desc{flex:1 1 100%; font-size:12.5px; color:var(--text-secondary); margin:0}
+  .block-insight{font-size:13px; color:var(--text-secondary); margin:8px 2px 12px; border-left:2px solid var(--accent); padding:1px 0 1px 11px; max-width:900px}
+  .block-insight strong{color:var(--text-primary); font-weight:600}
+  .block-actions{display:flex; justify-content:flex-end; margin:8px 0 0}
+
+  .panels{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+  .panel{background:var(--surface-1); border:1px solid var(--border); border-radius:14px; padding:14px 10px 8px; box-shadow:var(--shadow); min-width:0}
+  .panel h3{margin:0 8px 2px; font-size:14px; font-weight:650; letter-spacing:-.01em}
+  .panel h3 span{color:var(--text-secondary); font-weight:500}
+  .chart{width:100%}
+  .panels .chart{height:252px}
+  .season-panels .chart{height:232px}
+
+  .card{background:var(--surface-1); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); padding:14px 12px 8px}
+
+  .heat-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+  .heat-card .chart{height:384px}
+  .trend-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+  .trend-card .chart{height:238px}
+  .dist-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+  .dist-card .chart{height:300px}
+  .card-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:0 4px 4px}
+  .card-head h3{font-size:14.5px; margin:0; font-weight:650}
+  .card-head .unit{font-size:11.5px; color:var(--text-secondary)}
+
+  .table-wrap{margin-top:12px; border:1px solid var(--border); border-radius:12px; overflow:auto; max-height:420px; background:var(--surface-1)}
+  table{border-collapse:collapse; width:100%; font-size:13px}
+  thead th{
+    position:sticky; top:0; z-index:2; background:var(--surface-1); text-align:right;
+    font-weight:600; color:var(--text-secondary); font-size:11.5px; letter-spacing:.03em;
+    text-transform:uppercase; padding:9px 12px; border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  thead th:first-child,tbody td:first-child{text-align:left}
+  tbody td{padding:7px 12px; border-bottom:1px solid var(--grid); white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:var(--surface-2)}
+  .num{font-variant-numeric:tabular-nums}
+  .muted{color:var(--text-secondary)}
+  .soil-dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:7px; vertical-align:1px; background:var(--estado)}
+  .soil-dot.neossolo{background:var(--neossolo)}
+  .table-note{font-size:12px; color:var(--text-secondary); margin:8px 2px 0}
+
+  .grad-legend{display:flex; align-items:center; gap:9px; font-size:11.5px; color:var(--text-secondary); margin:6px 6px 2px; flex-wrap:wrap}
+  .grad-bar{height:10px; width:200px; border-radius:5px; background:linear-gradient(90deg,#b32627,#e27273,#efefef,#6aabf1,#1b64be); border:1px solid var(--border)}
+  :root[data-theme="dark"] .grad-bar{background:linear-gradient(90deg,#eb6263,#a34445,#383838,#1b64be,#84b9f3)}
+  @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .grad-bar{background:linear-gradient(90deg,#eb6263,#a34445,#383838,#1b64be,#84b9f3)}}
+  .seq-bar{height:10px; width:180px; border-radius:5px; border:1px solid var(--border)}
+
+  .downloads{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; margin-top:8px}
+  .dl{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; border:1px solid var(--border); border-radius:11px; background:var(--surface-1); font-size:13.5px}
+  .dl:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border)); text-decoration:none}
+  .dl .small{display:block; color:var(--text-secondary); font-size:11.5px}
+
+  .sum-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(720px,1fr)); gap:14px}
+  .sum-card{background:var(--surface-1); border:1px solid var(--border); border-radius:14px; padding:14px 12px 10px; box-shadow:var(--shadow); min-width:0}
+  .sum-card h3{font-size:14px; margin:2px 6px 10px; font-weight:650}
+  .sum-card .table-wrap{margin-top:0; max-height:none; border-radius:10px}
+
+  .empty{padding:28px 10px; color:var(--text-secondary); font-size:13.5px; text-align:center}
+  .hidden{display:none !important}
+
+  .methods{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:6px}
+  .method{background:var(--surface-1); border:1px solid var(--border); border-radius:14px; padding:18px 18px 14px}
+  .method h3{font-size:14px; margin:0 0 8px; font-weight:650}
+  .method p,.method li{font-size:13.5px; color:var(--text-secondary); margin:0 0 8px}
+  .method ul{margin:0; padding-left:18px}
+  .method li{margin-bottom:5px}
+  footer{margin-top:48px; padding:26px 0 40px; border-top:1px solid var(--border); color:var(--text-secondary); font-size:12.5px}
+  footer .wrap{display:flex; flex-wrap:wrap; gap:10px 26px; justify-content:space-between}
+
+  @media (max-width: 900px){
+    .panels{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .heat-grid,.trend-grid,.dist-grid,.sum-grid{grid-template-columns:1fr}
+    .nav{display:none}
+    .panels .chart{height:238px}
+    .heat-card .chart{height:330px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> CENTURY · 30 m</div>
+    <nav class="nav" aria-label="Seções">
+      <a href="#variaveis">Variáveis</a>
+      <a href="#series">Séries anuais</a>
+      <a href="#sazonal">Sazonalidade</a>
+      <a href="#calor">Mapas mensais</a>
+      <a href="#tendencias">Tendências</a>
+      <a href="#distribuicao">Distribuição</a>
+      <a href="#dados">Dados</a>
+      <a href="#metodos">Métodos</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Alternar tema claro/escuro" aria-pressed="false">◐</button>
+  </div>
+</div>
+
+<header class="hero wrap">
+  <div class="eyebrow">Modelo CENTURY · resolução de 30 m</div>
+  <h1>Carbono nos estados e nos recortes de Neossolo Litólico</h1>
+  <p class="lede">Análise das saídas mensais do modelo CENTURY entre <strong>1960 e 2024</strong> para
+    <strong>Alagoas, Pernambuco e Sergipe</strong> — no estado completo e nos recortes de
+    <strong>Neossolo Litólico</strong>. Cada variável é analisada em <strong>gráficos próprios</strong>:
+    marque abaixo as que quer acompanhar.</p>
+
+  <div class="hero-figure">
+    <div class="hero-number" id="heroScenes">46.800<small>cenas GeoTIFF de 30 m analisadas</small></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k-label">Período</div><div class="k-value">65 anos</div><div class="k-sub">jan/1960 – dez/2024 · mensal</div></div>
+      <div class="kpi"><div class="k-label">Variáveis</div><div class="k-value" id="kpiVars">10</div><div class="k-sub">pools de carbono + respiração</div></div>
+      <div class="kpi"><div class="k-label">Recortes</div><div class="k-value" id="kpiScenes">6</div><div class="k-sub">3 estados · 3 solos</div></div>
+      <div class="kpi"><div class="k-label">Unidade</div><div class="k-value">g C m⁻²</div><div class="k-sub">valor mensal da saída</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="variaveis">
+    <div class="section-head">
+      <div class="titles">
+        <h2>Variáveis em análise</h2>
+        <p>As opções mostram a <strong>sigla</strong> da variável; os gráficos exibem o <strong>nome completo</strong>.
+          As variáveis nunca são misturadas no mesmo gráfico. Marque as que quer ver; a escolha fica salva
+          neste navegador e cada seção mostra <strong>um bloco de gráficos por variável</strong>.
+          Dentro de cada gráfico, a comparação é sempre estado completo × Neossolo Litólico.</p>
+      </div>
+      <div class="toolbar" style="margin:0">
+        <button class="btn" id="varsAll" type="button">Todas</button>
+        <button class="btn" id="varsNone" type="button">Nenhuma</button>
+      </div>
+    </div>
+    <div class="checks" id="varChecks" role="group" aria-label="Variáveis a exibir"></div>
+  </section>
+
+  <section id="series">
+    <div class="section-head">
+      <div class="titles">
+        <h2>Séries anuais</h2>
+        <p>Cada variável em um bloco próprio. Nos três painéis (AL, PE, SE), o estado completo é comparado
+          ao recorte de Neossolo Litólico do mesmo estado.</p>
+      </div>
+    </div>
+    <div class="legend" aria-label="Legenda">
+      <span class="item"><span class="line"></span> Estado (todas as classes)</span>
+      <span class="item"><span class="line neossolo"></span> Neossolo Litólico</span>
+    </div>
+    <div id="annualBlocks"></div>
+  </section>
+
+  <section id="sazonal">
+    <div class="section-head">
+      <div class="titles">
+        <h2>Ciclo sazonal</h2>
+        <p>Para cada variável, a climatologia mensal (média de cada mês ao longo de 1960–2024), por estado e
+          classe de solo.</p>
+      </div>
+    </div>
+    <div class="legend" aria-label="Legenda">
+      <span class="item"><span class="line"></span> Estado (todas as classes)</span>
+      <span class="item"><span class="line neossolo"></span> Neossolo Litólico</span>
+    </div>
+    <div id="seasonBlocks"></div>
+  </section>
+
+  <section id="calor">
+    <div class="section-head">
+      <div class="titles">
+        <h2>Mapas de calor mensais</h2>
+        <p>Um mapa por variável selecionada, para o recorte escolhido. Linhas são anos, colunas são meses;
+          a cor acompanha a magnitude dentro daquela variável.</p>
+      </div>
+      <div class="toolbar" style="margin:0">
+        <label for="heatSelect">Recorte</label>
+        <select id="heatSelect" aria-label="Recorte dos mapas mensais"></select>
+      </div>
+    </div>
+    <div class="heat-grid" id="heatBlocks"></div>
+  </section>
+
+  <section id="tendencias">
+    <div class="section-head">
+      <div class="titles">
+        <h2>Tendências</h2>
+        <p>Um gráfico por variável. Cada barra é a inclinação da reta ajustada às séries anuais,
+          em % da média do período por década. Barras à direita indicam aumento; à esquerda, redução.</p>
+      </div>
+    </div>
+    <div class="legend" aria-label="Legenda">
+      <span class="item"><span class="line"></span> Estado</span>
+      <span class="item"><span class="line neossolo"></span> Neossolo Litólico</span>
+    </div>
+    <div class="trend-grid" id="trendBlocks"></div>
+    <p class="table-note">Valores absolutos e R² na tabela de resumo de cada variável, em <a href="#dados">Dados</a>.
+      Nos eixos compactos, E = estado completo e N = Neossolo Litólico.</p>
+  </section>
+
+  <section id="distribuicao">
+    <div class="section-head">
+      <div class="titles">
+        <h2>Distribuição espacial</h2>
+        <p>Um gráfico por variável. A faixa cobre os percentis 10–90 dos pixels de cada cena (média dos meses);
+          o ponto marca a mediana espacial p50.</p>
+      </div>
+    </div>
+    <div class="legend" aria-label="Legenda">
+      <span class="item"><span class="line"></span> Estado</span>
+      <span class="item"><span class="line neossolo"></span> Neossolo Litólico</span>
+    </div>
+    <div class="dist-grid" id="distBlocks"></div>
+  </section>
+
+  <section id="dados">
+    <div class="section-head">
+      <div class="titles">
+        <h2>Dados</h2>
+        <p>Resumo estatístico por variável e downloads. As séries mensais completas também estão em CSV e JSON.</p>
+      </div>
+    </div>
+    <div class="downloads" id="downloads"></div>
+
+    <div class="section-head" style="margin-top:30px">
+      <div class="titles">
+        <h2 style="font-size:19px">Cobertura por recorte</h2>
+        <p>Área com pixels válidos (não-NaN) e fração coberta dentro do retângulo de cada raster.</p>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height:340px">
+      <table id="covTable" aria-label="Cobertura por recorte">
+        <thead><tr><th>Recorte</th><th>Estado</th><th>Classe</th><th>Área válida (km²)</th><th>Cobertura do raster</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="section-head" style="margin-top:30px">
+      <div class="titles">
+        <h2 style="font-size:19px">Resumo por variável</h2>
+        <p>Uma tabela por variável selecionada; cada linha é um recorte. Tendência em g C m⁻² por década
+          (mínimos quadrados sobre as séries anuais) e Δ entre as décadas de 1960 e 2020.</p>
+      </div>
+    </div>
+    <div class="sum-grid" id="summaryTables"></div>
+    <p class="table-note">Média, p10, p50 e p90 são médias espaciais mensais agregadas no período. Para
+      <em>resp.1.</em>, a média e os percentis usam o total anual de dezembro.</p>
+  </section>
+
+  <section id="metodos">
+    <div class="section-head">
+      <div class="titles">
+        <h2>Métodos e limitações</h2>
+        <p>Como as estatísticas foram calculadas e o que elas não respondem.</p>
+      </div>
+    </div>
+    <div class="methods">
+      <div class="method">
+        <h3>Base de dados</h3>
+        <p>Saídas mensais do modelo CENTURY em resolução de 30 m: 10 variáveis, 65 anos
+          (jan/1960 a dez/2024), em seis recortes — três estados completos (AL, PE, SE) e três
+          recortes de Neossolo Litólico. Total de 46.800 cenas GeoTIFF.</p>
+        <p>As variáveis são pools de carbono, exceto <em>resp.1.</em>, que é a respiração
+          anual de CO₂ da decomposição (não marcado): o raster mensal acumula dentro do ano
+          e dezembro corresponde ao total anual. Por isso os valores não devem ser somados
+          entre variáveis sem ponderação. Variáveis nunca são misturadas no mesmo gráfico.</p>
+      </div>
+      <div class="method">
+        <h3>Estatística por cena</h3>
+        <p>Para cada raster, os pixels válidos (não-NaN) foram amostrados de forma sistemática:
+          24 bandas horizontais, 5% das linhas de cada banda e passo de 2 colunas
+          (≈ 2,5% dos pixels). A amostragem foi validada contra leituras integrais, com erro
+          típico abaixo de 1% na média.</p>
+        <p>Média, desvio, mínimo, máximo e percentis p10/p50/p90 são calculados sobre os pixels válidos.</p>
+      </div>
+      <div class="method">
+        <h3>Agregação temporal</h3>
+        <ul>
+          <li><strong>Série anual:</strong> média dos 12 meses de cada ano; para <em>resp.1.</em>, o total de dezembro (respiração anual de CO₂ da decomposição).</li>
+          <li><strong>Climatologia:</strong> média de cada mês ao longo de 65 anos.</li>
+          <li><strong>Tendência:</strong> mínimos quadrados sobre as séries anuais; % por década relativo à média do período.</li>
+          <li><strong>Δ 1960s→2020s:</strong> média de 2015–2024 menos média de 1960–1969.</li>
+        </ul>
+      </div>
+      <div class="method">
+        <h3>Área e cobertura</h3>
+        <p>Cada pixel cobre 900 m² (30 × 30 m). A área válida é a contagem de pixels válidos × 900 m²;
+          a cobertura é a fração de pixels válidos no retângulo do raster. A estimativa usa a fração
+          de pixels válidos observada na amostra.</p>
+      </div>
+      <div class="method">
+        <h3>O que comparar</h3>
+        <p>O recorte de Neossolo Litólico é um subconjunto de células do estado, não uma área
+          equivalente. As diferenças entre “Estado” e “Neossolo” descrevem médias por pixel,
+          não o efeito isolado do solo. Médias regionais também não representam cada talhão.</p>
+      </div>
+      <div class="method">
+        <h3>Limitações</h3>
+        <ul>
+          <li>As médias são regionais; a heterogeneidade local aparece apenas nos percentis.</li>
+          <li>Comparações entre estados não controlam clima, uso da terra ou manejo.</li>
+          <li>Não há validação de campo nesta página; os valores vêm do modelo.</li>
+          <li>O modelo de 30 m usa coordenadas geográficas; a área do pixel varia &lt; 1% no domínio.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Modelo CENTURY · saídas de 30 m · 1960–2024</span>
+    <span>46.800 rasters agregados · página estática para GitHub Pages</span>
+  </div>
+</footer>
+
+<script src="vendor/echarts.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var state = {
+    meta: null,
+    selected: [],
+    monthly: {},
+    heatDataset: "estado_al",
+    charts: {},          // id -> echarts instance
+    chartSection: {},    // id -> section name
+    factories: {},       // id -> option builder
+    ios: {},             // section -> [IntersectionObserver]
+    loadingVars: {}
+  };
+
+  var MONTH_LABELS = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  var MONTH_FULL = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  var STATE_NAMES = {AL:"Alagoas", PE:"Pernambuco", SE:"Sergipe"};
+  var STATES = ["AL","PE","SE"];
+  var STORAGE_KEY = "century-vars";
+
+  var nf = new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 2});
+  var nf1 = new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 1, minimumFractionDigits: 1});
+  var nf0 = new Intl.NumberFormat("pt-BR", {maximumFractionDigits: 0});
+
+  function $(sel, root){ return (root || document).querySelector(sel); }
+  function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function fmt(v){ return (v === null || v === undefined || isNaN(v)) ? "—" : nf.format(v); }
+  function fmtSigned(v, d){
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    var s = (d === 1 ? nf1 : nf).format(Math.abs(v));
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + s;
+  }
+  function trendLabel(v){
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    var abs = Math.abs(v);
+    var s = (abs >= 0.1 ? nf1.format(abs) : nf.format(abs));
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + s + "%";
+  }
+  function clamp(x,a,b){ return Math.max(a, Math.min(b, x)); }
+  function slug(vid){ return String(vid).replace(/[^a-zA-Z0-9]/g, "_"); }
+  function varMeta(vid){ return state.meta.variables.filter(function(v){ return v.id === vid; })[0]; }
+  function dsMeta(dsId){ return state.meta.datasets.filter(function(d){ return d.id === dsId; })[0]; }
+
+  function palette(){
+    return {
+      surface: css("--surface-1"),
+      surface2: css("--surface-2"),
+      text: css("--text-primary"),
+      secondary: css("--text-secondary"),
+      grid: css("--grid"),
+      axis: css("--axis"),
+      border: css("--border"),
+      estado: css("--estado"),
+      neossolo: css("--neossolo")
+    };
+  }
+
+  /* ---------------- charts ---------------- */
+  function initChart(section, el, buildOption){
+    if (!el || state.charts[el.id]) return;
+    var c = echarts.init(el, null, {renderer: "canvas"});
+    state.charts[el.id] = c;
+    state.chartSection[el.id] = section;
+    state.factories[el.id] = buildOption;
+    c.setOption(buildOption(), true);
+  }
+
+  function lazyChart(section, el, buildOption){
+    if (!el) return;
+    if (!("IntersectionObserver" in window)){
+      initChart(section, el, buildOption);
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      if (entries.some(function(e){ return e.isIntersecting; })){
+        io.disconnect();
+        initChart(section, el, buildOption);
+      }
+    }, {rootMargin: "320px"});
+    io.observe(el);
+    (state.ios[section] = state.ios[section] || []).push(io);
+  }
+
+  function sectionReset(name){
+    (state.ios[name] || []).forEach(function(io){ io.disconnect(); });
+    state.ios[name] = [];
+    Object.keys(state.charts).forEach(function(id){
+      if (state.chartSection[id] === name){
+        state.charts[id].dispose();
+        delete state.charts[id];
+        delete state.chartSection[id];
+        delete state.factories[id];
+      }
+    });
+  }
+
+  function resizeAll(){
+    Object.keys(state.charts).forEach(function(id){ state.charts[id].resize(); });
+  }
+
+  /* ---------------- options helpers ---------------- */
+  function baseTooltip(p){
+    return {
+      trigger: "axis",
+      backgroundColor: p.surface,
+      borderColor: p.border,
+      borderWidth: 1,
+      padding: [8, 10],
+      textStyle: {color: p.text, fontSize: 12},
+      axisPointer: {type: "line", lineStyle: {color: p.axis, width: 1}},
+      extraCssText: "border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);"
+    };
+  }
+  function axisCommon(p){
+    return {
+      axisLine: {lineStyle: {color: p.axis}},
+      axisTick: {show: false},
+      axisLabel: {color: p.secondary, fontSize: 11},
+      splitLine: {lineStyle: {color: p.grid, width: 1}}
+    };
+  }
+  function lastFinite(arr){
+    for (var i = arr.length - 1; i >= 0; i--){
+      if (arr[i] !== null && arr[i] !== undefined && isFinite(arr[i])) return arr[i];
+    }
+    return null;
+  }
+  function spanOf(arrays){
+    var mn = Infinity, mx = -Infinity;
+    arrays.forEach(function(a){
+      a.forEach(function(v){
+        if (v !== null && v !== undefined && isFinite(v)){ mn = Math.min(mn, v); mx = Math.max(mx, v); }
+      });
+    });
+    return isFinite(mn) ? (mx - mn) : 1;
+  }
+  function endLabelOk(a, b){
+    var la = lastFinite(a), lb = lastFinite(b);
+    if (la === null || lb === null) return false;
+    return Math.abs(la - lb) > (spanOf([a, b]) || 1) * 0.05;
+  }
+  function axisDomain(arrays){
+    var mn = Infinity, mx = -Infinity;
+    arrays.forEach(function(a){
+      a.forEach(function(v){
+        if (v !== null && v !== undefined && isFinite(v)){ mn = Math.min(mn, v); mx = Math.max(mx, v); }
+      });
+    });
+    if (!isFinite(mn)) return null;
+    return niceRange(mn, mx);
+  }
+  function niceRange(lo, hi){
+    var span = hi - lo;
+    if (!isFinite(span) || span <= 0) span = Math.abs(hi) || 1;
+    var raw = span / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var norms = [1, 2, 5, 10];
+    var step = mag * 10;
+    for (var i = 0; i < norms.length; i++){
+      if (raw <= norms[i] * mag){ step = norms[i] * mag; break; }
+    }
+    return [Math.floor(lo / step) * step, Math.ceil(hi / step) * step, step];
+  }
+  function lineSeries(name, data, color, p, showEnd, endText){
+    return {
+      name: name,
+      type: "line",
+      data: data,
+      showSymbol: false,
+      symbol: "circle",
+      symbolSize: 7,
+      connectNulls: false,
+      lineStyle: {width: 2, color: color, cap: "round", join: "round"},
+      itemStyle: {color: color},
+      emphasis: {focus: "series", lineStyle: {width: 2.5}},
+      endLabel: showEnd ? {
+        show: true, formatter: endText, color: p.secondary, fontSize: 11, distance: 7
+      } : {show: false}
+    };
+  }
+
+  function annualOption(vid, stateCode, domain){
+    var p = palette();
+    var eId = "estado_" + stateCode.toLowerCase();
+    var nId = "neossolo_" + stateCode.toLowerCase();
+    var ea = state.meta.annual[vid][eId];
+    var na = state.meta.annual[vid][nId];
+    var showEnd = endLabelOk(ea, na);
+    return {
+      animationDuration: 500,
+      aria: {enabled: true, decal: {show: false}},
+      grid: {left: 52, right: 62, top: 26, bottom: 30},
+      tooltip: Object.assign(baseTooltip(p), {
+        valueFormatter: function(val){ return (val === null || val === undefined) ? "—" : fmt(val) + " g C m⁻²"; }
+      }),
+      xAxis: {
+        type: "category", data: state.meta.years, boundaryGap: false,
+        axisLine: {lineStyle: {color: p.axis}}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: 11,
+                    interval: (window.innerWidth > 900 && window.innerWidth < 1200) ? 19 : 9},
+        splitLine: {show: false}
+      },
+      yAxis: Object.assign(axisCommon(p), {
+        type: "value", scale: false,
+        min: domain ? domain[0] : null, max: domain ? domain[1] : null, interval: domain ? domain[2] : null,
+        name: "g C m⁻²", nameTextStyle: {color: p.secondary, fontSize: 10, align: "left"}, nameGap: 8,
+        axisLine: {show: false}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: 11, formatter: function(v){ return nf0.format(v); }},
+        splitLine: {lineStyle: {color: p.grid}}
+      }),
+      series: [
+        lineSeries("Estado", ea, p.estado, p, showEnd, "Estado"),
+        lineSeries("Neossolo", na, p.neossolo, p, showEnd, "Neossolo")
+      ]
+    };
+  }
+
+  function seasonOption(vid, stateCode, domain){
+    var p = palette();
+    var eId = "estado_" + stateCode.toLowerCase();
+    var nId = "neossolo_" + stateCode.toLowerCase();
+    var ec = state.meta.climatology[vid][eId];
+    var nc = state.meta.climatology[vid][nId];
+    var showEnd = endLabelOk(ec, nc);
+    return {
+      animationDuration: 500,
+      aria: {enabled: true, decal: {show: false}},
+      grid: {left: 52, right: 62, top: 26, bottom: 30},
+      tooltip: Object.assign(baseTooltip(p), {
+        valueFormatter: function(val){ return (val === null || val === undefined) ? "—" : fmt(val) + " g C m⁻²"; }
+      }),
+      xAxis: {
+        type: "category", data: MONTH_LABELS, boundaryGap: false,
+        axisLine: {lineStyle: {color: p.axis}}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: 11, interval: 1},
+        splitLine: {show: false}
+      },
+      yAxis: Object.assign(axisCommon(p), {
+        type: "value", scale: false,
+        min: domain ? domain[0] : null, max: domain ? domain[1] : null, interval: domain ? domain[2] : null,
+        name: "g C m⁻²", nameTextStyle: {color: p.secondary, fontSize: 10, align: "left"}, nameGap: 8,
+        axisLine: {show: false}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: 11, formatter: function(v){ return nf0.format(v); }},
+        splitLine: {lineStyle: {color: p.grid}}
+      }),
+      series: [
+        lineSeries("Estado", ec, p.estado, p, showEnd, "Estado"),
+        lineSeries("Neossolo", nc, p.neossolo, p, showEnd, "Neossolo")
+      ]
+    };
+  }
+
+  /* heatmap */
+  function heatColors(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+      (!document.documentElement.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    return dark
+      ? ["#1757ac","#2370cd","#338ced","#519ced","#84b9f3","#b6d5f8","#cce3fd"]
+      : ["#cce3fd","#9dc8f7","#6aabf1","#338ced","#257de0","#1b64be","#0e3d7e"];
+  }
+  function lerpHex(a, b, t){
+    function h2r(h){ h = h.replace("#",""); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+    var A = h2r(a), B = h2r(b);
+    return "rgb(" + Math.round(A[0] + (B[0]-A[0])*t) + "," + Math.round(A[1] + (B[1]-A[1])*t) + "," + Math.round(A[2] + (B[2]-A[2])*t) + ")";
+  }
+  function rampColor(stops, t){
+    t = clamp(t, 0, 1);
+    var seg = stops.length - 1;
+    var i = Math.min(Math.floor(t * seg), seg - 1);
+    return lerpHex(stops[i], stops[i+1], t * seg - i);
+  }
+  function updateHeatLegend(slugId, colors, mn, mx){
+    var bar = document.getElementById("heatBar-" + slugId);
+    if (bar) bar.style.background = "linear-gradient(90deg," + colors.join(",") + ")";
+    var a = document.getElementById("heatMin-" + slugId), b = document.getElementById("heatMax-" + slugId);
+    if (a) a.textContent = fmt(mn);
+    if (b) b.textContent = fmt(mx);
+  }
+
+  function heatOption(vid, dsId){
+    var p = palette();
+    var s = slug(vid);
+    var data = state.monthly[vid] && state.monthly[vid].datasets ? state.monthly[vid].datasets[dsId] : null;
+    if (!data) return {animation: false, title: {text: "Sem dados", left: "center", textStyle: {color: p.secondary, fontSize: 12}}};
+    var years = state.meta.years;
+    var vals = data.filter(function(x){ return x !== null && x !== undefined && isFinite(x); });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    var colors = heatColors();
+    var cells = [];
+    for (var yi = 0; yi < years.length; yi++){
+      for (var mi = 0; mi < 12; mi++){
+        var val = data[yi*12 + mi];
+        if (val === null || val === undefined || !isFinite(val)) continue;
+        var z = mx > mn ? (val - mn) / (mx - mn) : 0;
+        cells.push({value: [mi, yi, val], itemStyle: {color: rampColor(colors, z)}});
+      }
+    }
+    updateHeatLegend(s, colors, mn, mx);
+    return {
+      animationDuration: 400,
+      aria: {enabled: true, decal: {show: false}},
+      tooltip: {
+        trigger: "item",
+        backgroundColor: p.surface, borderColor: p.border, borderWidth: 1,
+        padding: [8, 10], textStyle: {color: p.text, fontSize: 12},
+        extraCssText: "border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);",
+        formatter: function(params){
+          var x = params.value[0], y = params.value[1], val = params.value[2];
+          return "<strong>" + MONTH_FULL[x].charAt(0).toUpperCase() + MONTH_FULL[x].slice(1) + " de " + years[y] +
+            "</strong><br>" + fmt(val) + " g C m⁻²";
+        }
+      },
+      grid: {left: 58, right: 18, top: 24, bottom: 28},
+      xAxis: {
+        type: "category", data: MONTH_LABELS, position: "top",
+        axisLine: {lineStyle: {color: p.axis}}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: window.innerWidth < 760 ? 9 : 11,
+                    interval: window.innerWidth < 760 ? 1 : 0},
+        splitLine: {show: false}
+      },
+      yAxis: {
+        type: "category", data: years,
+        axisLine: {lineStyle: {color: p.axis}}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: 10.5, interval: 4},
+        splitLine: {show: false}
+      },
+      series: [{
+        type: "heatmap", data: cells, progressive: 4000,
+        itemStyle: {borderColor: p.surface, borderWidth: 1},
+        emphasis: {itemStyle: {borderColor: p.text, borderWidth: 1}}
+      }]
+    };
+  }
+
+  /* trend bars */
+  function trendOption(vid){
+    var p = palette();
+    var narrow = window.innerWidth < 760;
+    var rows = state.meta.datasets.map(function(d){
+      var s = state.meta.summary[vid][d.id];
+      return {
+        id: d.id, label: narrow ? tinyDS(d.id) : shortDS(d.id),
+        val: s ? s.trend_pct : null,
+        r2: s ? s.r2 : null,
+        soil: d.soil
+      };
+    });
+    var vals = rows.map(function(r){ return r.val; }).filter(function(v){ return v !== null && isFinite(v); });
+    var lo = Math.min.apply(null, vals.concat([0]));
+    var hi = Math.max.apply(null, vals.concat([0]));
+    var nice = niceRange(lo, hi);
+    // espaco extra a esquerda para os rotulos das barras negativas
+    if (lo < 0) nice[0] = nice[0] - nice[2];
+    var data = rows.map(function(r){
+      var pos = r.val !== null && r.val >= 0;
+      return {
+        value: r.val,
+        itemStyle: {
+          color: r.soil === "neossolo" ? p.neossolo : p.estado,
+          borderRadius: pos ? [0, 4, 4, 0] : [4, 0, 0, 4]
+        },
+        label: {
+          show: true,
+          position: pos ? "right" : "left",
+          color: p.text,
+          fontSize: 10.5,
+          formatter: (r.val === null || !isFinite(r.val)) ? "" : trendLabel(r.val)
+        }
+      };
+    });
+    return {
+      animationDuration: 450,
+      aria: {enabled: true, decal: {show: false}},
+      grid: {left: narrow ? 108 : 112, right: 58, top: 12, bottom: 34},
+      tooltip: {
+        trigger: "item",
+        backgroundColor: p.surface, borderColor: p.border, borderWidth: 1,
+        padding: [8, 10], textStyle: {color: p.text, fontSize: 12},
+        extraCssText: "border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);",
+        formatter: function(params){
+          var r = rows[params.dataIndex];
+          return "<strong>" + esc(r.label) + "</strong><br>Tendência: " + trendLabel(r.val) + " por década" +
+            "<br>R²: " + (r.r2 !== null ? fmt(r.r2) : "—");
+        }
+      },
+      xAxis: Object.assign(axisCommon(p), {
+        type: "value", min: nice[0], max: nice[1], interval: nice[2],
+        name: "% por década", nameLocation: "middle", nameGap: 24,
+        nameTextStyle: {color: p.secondary, fontSize: 10},
+        axisLine: {lineStyle: {color: p.axis}, onZero: true},
+        axisLabel: {color: p.secondary, fontSize: 10.5, formatter: function(v){ return nf1.format(v) + "%"; }},
+        splitLine: {lineStyle: {color: p.grid}}
+      }),
+      yAxis: {
+        type: "category",
+        data: rows.map(function(r){ return r.label; }),
+        inverse: true,
+        axisLine: {lineStyle: {color: p.axis}}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: narrow ? 10 : 11},
+        splitLine: {show: false}
+      },
+      series: [{
+        type: "bar", data: data, barWidth: 12
+      }]
+    };
+  }
+
+  function shortDS(ds){
+    return {estado_al:"AL · Estado", neossolo_al:"AL · Neossolo",
+            estado_pe:"PE · Estado", neossolo_pe:"PE · Neossolo",
+            estado_se:"SE · Estado", neossolo_se:"SE · Neossolo"}[ds] || ds;
+  }
+  function tinyDS(ds){
+    return {estado_al:"AL·E", neossolo_al:"AL·N", estado_pe:"PE·E",
+            neossolo_pe:"PE·N", estado_se:"SE·E", neossolo_se:"SE·N"}[ds] || ds;
+  }
+
+  /* distribution */
+  function distRows(vid){
+    var rows = [];
+    STATES.forEach(function(sc){
+      var e = "estado_" + sc.toLowerCase(), n = "neossolo_" + sc.toLowerCase();
+      var se = state.meta.summary[vid][e], sn = state.meta.summary[vid][n];
+      if (se) rows.push({label: sc + " · Estado", soil: "estado", p10: se.p10, p50: se.p50, p90: se.p90, color: css("--estado")});
+      if (sn) rows.push({label: sc + " · Neossolo", soil: "neossolo", p10: sn.p10, p50: sn.p50, p90: sn.p90, color: css("--neossolo")});
+    });
+    return rows;
+  }
+  function distOption(vid){
+    var p = palette();
+    var rows = distRows(vid).filter(function(r){
+      return r.p10 !== null && r.p50 !== null && r.p90 !== null;
+    });
+    if (!rows.length){
+      return {animation: false, title: {text: "Sem dados", left: "center", textStyle: {color: p.secondary, fontSize: 12}}};
+    }
+    var lo = Math.min.apply(null, rows.map(function(r){ return r.p10; }));
+    var hi = Math.max.apply(null, rows.map(function(r){ return r.p90; }));
+    var nice = niceRange(lo, hi);
+    return {
+      animationDuration: 500,
+      aria: {enabled: true, decal: {show: false}},
+      grid: {left: 128, right: 74, top: 18, bottom: 40},
+      tooltip: {
+        trigger: "item",
+        backgroundColor: p.surface, borderColor: p.border, borderWidth: 1,
+        padding: [8, 10], textStyle: {color: p.text, fontSize: 12},
+        extraCssText: "border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);",
+        formatter: function(params){
+          var r = rows[params.dataIndex];
+          return "<strong>" + esc(r.label) + "</strong><br>" +
+            "p10: " + fmt(r.p10) + " g C m⁻²<br>" +
+            "p50: " + fmt(r.p50) + " g C m⁻²<br>" +
+            "p90: " + fmt(r.p90) + " g C m⁻²";
+        }
+      },
+      xAxis: Object.assign(axisCommon(p), {
+        type: "value", min: nice[0], max: nice[1], interval: nice[2],
+        name: "g C m⁻²", nameLocation: "middle", nameGap: 28,
+        nameTextStyle: {color: p.secondary, fontSize: 10},
+        axisLabel: {color: p.secondary, fontSize: 11, formatter: function(v){ return nf0.format(v); }},
+        axisLine: {lineStyle: {color: p.axis}},
+        splitLine: {lineStyle: {color: p.grid}}
+      }),
+      yAxis: {
+        type: "category", data: rows.map(function(r){ return r.label; }), inverse: true,
+        axisLine: {lineStyle: {color: p.axis}}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: 11.5}, splitLine: {show: false}
+      },
+      series: [{
+        type: "custom",
+        renderItem: function(params, api){
+          var r = rows[params.dataIndex];
+          if (!r) return;
+          var y = api.coord([0, params.dataIndex])[1];
+          var x10 = api.coord([r.p10, params.dataIndex])[0];
+          var x50 = api.coord([r.p50, params.dataIndex])[0];
+          var x90 = api.coord([r.p90, params.dataIndex])[0];
+          return {type: "group", children: [
+            {type: "line", shape: {x1: x10, y1: y, x2: x90, y2: y},
+             style: {stroke: r.color, lineWidth: 3, lineCap: "round"}},
+            {type: "line", shape: {x1: x10, y1: y-5, x2: x10, y2: y+5},
+             style: {stroke: r.color, lineWidth: 2, lineCap: "round"}},
+            {type: "line", shape: {x1: x90, y1: y-5, x2: x90, y2: y+5},
+             style: {stroke: r.color, lineWidth: 2, lineCap: "round"}},
+            {type: "circle", shape: {cx: x50, cy: y, r: 4.5},
+             style: {fill: r.color, stroke: p.surface, lineWidth: 2}},
+            {type: "text", style: {
+              x: x90 + 8, y: y, text: fmt(r.p50), fill: p.text, fontSize: 11,
+              fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+              textAlign: "left", textVerticalAlign: "middle"
+            }}
+          ]};
+        },
+        data: rows.map(function(r, i){ return [i, r.p10, r.p50, r.p90]; })
+      }]
+    };
+  }
+
+  /* ---------------- tables ---------------- */
+  var DS_ORDER = ["estado_al","neossolo_al","estado_pe","neossolo_pe","estado_se","neossolo_se"];
+  var DS_HEAD = ["AL · Estado","AL · Neossolo","PE · Estado","PE · Neossolo","SE · Estado","SE · Neossolo"];
+
+  function annualTableHTML(vid){
+    var rows = [];
+    state.meta.years.forEach(function(y, i){
+      var cells = DS_ORDER.map(function(id){ return "<td>" + fmt(state.meta.annual[vid][id][i]) + "</td>"; });
+      rows.push("<tr><td>" + y + "</td>" + cells.join("") + "</tr>");
+    });
+    return rows.join("");
+  }
+  function seasonTableHTML(vid){
+    var rows = [];
+    MONTH_FULL.forEach(function(m, i){
+      var cells = DS_ORDER.map(function(id){ return "<td>" + fmt(state.meta.climatology[vid][id][i]) + "</td>"; });
+      rows.push("<tr><td>" + m.charAt(0).toUpperCase() + m.slice(1) + "</td>" + cells.join("") + "</tr>");
+    });
+    return rows.join("");
+  }
+  function heatTableHTML(vid, dsId){
+    var data = state.monthly[vid] && state.monthly[vid].datasets ? state.monthly[vid].datasets[dsId] : null;
+    if (!data) return "";
+    var rows = [];
+    state.meta.years.forEach(function(y, yi){
+      var cells = [];
+      for (var mi = 0; mi < 12; mi++) cells.push("<td>" + fmt(data[yi*12 + mi]) + "</td>");
+      rows.push("<tr><td>" + y + "</td>" + cells.join("") + "</tr>");
+    });
+    return rows.join("");
+  }
+
+  function wireTable(btn, wrap, build){
+    btn.dataset.label = btn.textContent;
+    btn.addEventListener("click", function(){
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      btn.textContent = open ? btn.dataset.label : "Ocultar tabela";
+      if (!open && !wrap.dataset.built){
+        var tb = wrap.querySelector("tbody");
+        if (tb) tb.innerHTML = build();
+        wrap.dataset.built = "1";
+      }
+      wrap.classList.toggle("hidden", open);
+    });
+  }
+
+  function tableWrapHTML(head){
+    return '<div class="table-wrap hidden"><table><thead><tr><th>' + head.join("</th><th>") +
+      '</th></tr></thead><tbody></tbody></table></div>';
+  }
+
+  /* ---------------- insights ---------------- */
+  function variableInsight(vid){
+    var best = null, bestT = null, worstT = null;
+    state.meta.datasets.forEach(function(d){
+      var s = state.meta.summary[vid][d.id];
+      if (!s) return;
+      if (best === null || (s.mean !== null && s.mean > best.s.mean)) best = {d: d, s: s};
+      if (s.trend_pct !== null && isFinite(s.trend_pct)){
+        if (bestT === null || s.trend_pct > bestT.s.trend_pct) bestT = {d: d, s: s};
+        if (worstT === null || s.trend_pct < worstT.s.trend_pct) worstT = {d: d, s: s};
+      }
+    });
+    if (!best) return "";
+    var txt = "Maior média regional: <strong>" + esc(best.d.label) + "</strong> (" + fmt(best.s.mean) + " g C m⁻²).";
+    if (bestT){
+      if (bestT.s.trend_pct > 0){
+        txt += " Tendência mais positiva: <strong>" + esc(bestT.d.label) + "</strong> (" +
+          trendLabel(bestT.s.trend_pct) + " por década)";
+        if (worstT && worstT.s.trend_pct < 0 && worstT.d.id !== bestT.d.id){
+          txt += "; mais negativa: <strong>" + esc(worstT.d.label) + "</strong> (" +
+            trendLabel(worstT.s.trend_pct) + " por década)";
+        }
+        txt += ".";
+      } else {
+        txt += " Todas as tendências são negativas ou nulas; a maior (menos negativa) é <strong>" +
+          esc(bestT.d.label) + "</strong> (" + trendLabel(bestT.s.trend_pct) + " por década)";
+        if (worstT && worstT.d.id !== bestT.d.id){
+          txt += " e a menor é <strong>" + esc(worstT.d.label) + "</strong> (" +
+            trendLabel(worstT.s.trend_pct) + " por década)";
+        }
+        txt += ".";
+      }
+    }
+    return txt;
+  }
+
+  /* ---------------- renderers ---------------- */
+  function renderAnnual(){
+    var host = $("#annualBlocks");
+    sectionReset("annual");
+    host.innerHTML = "";
+    if (!state.selected.length){
+      host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque variáveis no topo da página.</div>';
+      return;
+    }
+    state.selected.forEach(function(vid){
+      var v = varMeta(vid);
+      var s = slug(vid);
+      var eIds = ["estado_al","neossolo_al","estado_pe","neossolo_pe","estado_se","neossolo_se"];
+      var domain = axisDomain(eIds.map(function(id){ return state.meta.annual[vid][id]; }));
+      var block = document.createElement("article");
+      block.className = "var-block";
+      block.innerHTML =
+        '<div class="block-head"><h3>' + esc(v.label) + '</h3><span class="unit">' +
+        (v.kind === "acumulado" ? "g C m⁻² · total anual" : "g C m⁻²") + '</span>' +
+        '<p class="desc">' + esc(v.desc) + '</p></div>' +
+        '<p class="block-insight">' + variableInsight(vid) + '</p>' +
+        '<div class="panels">' + STATES.map(function(sc){
+          return '<div class="panel"><h3>' + STATE_NAMES[sc] + ' <span>· ' + sc + '</span></h3>' +
+            '<div class="chart" id="annual-' + s + '-' + sc.toLowerCase() + '"></div></div>';
+        }).join("") + '</div>' +
+        '<div class="block-actions"><button class="btn" type="button" aria-expanded="false">Ver tabela</button></div>' +
+        tableWrapHTML(["Ano"].concat(DS_HEAD));
+      host.appendChild(block);
+      STATES.forEach(function(sc){
+        var el = document.getElementById("annual-" + s + "-" + sc.toLowerCase());
+        lazyChart("annual", el, function(){ return annualOption(vid, sc, domain); });
+      });
+      var btn = block.querySelector(".block-actions .btn");
+      var wrap = block.querySelector(".table-wrap");
+      wireTable(btn, wrap, function(){ return annualTableHTML(vid); });
+    });
+  }
+
+  function renderSeasonal(){
+    var host = $("#seasonBlocks");
+    sectionReset("season");
+    host.innerHTML = "";
+    if (!state.selected.length){
+      host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque variáveis no topo da página.</div>';
+      return;
+    }
+    state.selected.forEach(function(vid){
+      var v = varMeta(vid);
+      var s = slug(vid);
+      var eIds = ["estado_al","neossolo_al","estado_pe","neossolo_pe","estado_se","neossolo_se"];
+      var domain = axisDomain(eIds.map(function(id){ return state.meta.climatology[vid][id]; }));
+      var block = document.createElement("article");
+      block.className = "var-block";
+      block.innerHTML =
+        '<div class="block-head"><h3>' + esc(v.label) + '</h3><span class="unit">g C m⁻²</span>' +
+        '<p class="desc">Climatologia mensal · ' + esc(v.desc) + '</p></div>' +
+        '<div class="panels season-panels">' + STATES.map(function(sc){
+          return '<div class="panel"><h3>' + STATE_NAMES[sc] + ' <span>· ' + sc + '</span></h3>' +
+            '<div class="chart" id="season-' + s + '-' + sc.toLowerCase() + '"></div></div>';
+        }).join("") + '</div>' +
+        '<div class="block-actions"><button class="btn" type="button" aria-expanded="false">Ver tabela</button></div>' +
+        tableWrapHTML(["Mês"].concat(DS_HEAD));
+      host.appendChild(block);
+      STATES.forEach(function(sc){
+        var el = document.getElementById("season-" + s + "-" + sc.toLowerCase());
+        lazyChart("season", el, function(){ return seasonOption(vid, sc, domain); });
+      });
+      var btn = block.querySelector(".block-actions .btn");
+      var wrap = block.querySelector(".table-wrap");
+      wireTable(btn, wrap, function(){ return seasonTableHTML(vid); });
+    });
+  }
+
+  function renderHeat(){
+    var host = $("#heatBlocks");
+    sectionReset("heat");
+    host.innerHTML = "";
+    if (!state.selected.length){
+      host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque variáveis no topo da página.</div>';
+      return;
+    }
+    var dsId = state.heatDataset;
+    var ds = dsMeta(dsId);
+    state.selected.forEach(function(vid){
+      var v = varMeta(vid);
+      var s = slug(vid);
+      var card = document.createElement("div");
+      card.className = "card heat-card";
+      card.innerHTML =
+        '<div class="card-head"><h3>' + esc(v.label) + '</h3><span class="unit">g C m⁻² · ' + esc(ds.label) + '</span></div>' +
+        '<div class="chart" id="heat-' + s + '"></div>' +
+        '<div class="grad-legend"><span id="heatMin-' + s + '">—</span>' +
+        '<span class="seq-bar" id="heatBar-' + s + '"></span><span id="heatMax-' + s + '">—</span>' +
+        '<span class="muted">g C m⁻²</span></div>' +
+        '<div class="block-actions"><button class="btn" type="button" aria-expanded="false">Ver tabela</button></div>' +
+        tableWrapHTML(["Ano"].concat(MONTH_LABELS));
+      host.appendChild(card);
+      var el = document.getElementById("heat-" + s);
+      lazyChartHeat("heat", el, vid, dsId);
+      var btn = card.querySelector(".block-actions .btn");
+      var wrap = card.querySelector(".table-wrap");
+      wireTable(btn, wrap, function(){ return heatTableHTML(vid, state.heatDataset); });
+    });
+  }
+
+  function lazyChartHeat(section, el, vid, dsId){
+    if (!el) return;
+    function start(){
+      loadMonthly(vid).then(function(){
+        initChart(section, el, function(){ return heatOption(vid, dsId); });
+      }).catch(function(){
+        el.innerHTML = '<div class="empty">Não foi possível carregar a série mensal.</div>';
+      });
+    }
+    if (!("IntersectionObserver" in window)){ start(); return; }
+    var io = new IntersectionObserver(function(entries){
+      if (entries.some(function(e){ return e.isIntersecting; })){ io.disconnect(); start(); }
+    }, {rootMargin: "320px"});
+    io.observe(el);
+    (state.ios[section] = state.ios[section] || []).push(io);
+  }
+
+  function renderTrends(){
+    var host = $("#trendBlocks");
+    sectionReset("trend");
+    host.innerHTML = "";
+    if (!state.selected.length){
+      host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque variáveis no topo da página.</div>';
+      return;
+    }
+    state.selected.forEach(function(vid){
+      var v = varMeta(vid);
+      var s = slug(vid);
+      var card = document.createElement("div");
+      card.className = "card trend-card";
+      card.innerHTML =
+        '<div class="card-head"><h3>' + esc(v.label) + '</h3><span class="unit">% por década</span></div>' +
+        '<div class="chart" id="trend-' + s + '"></div>';
+      host.appendChild(card);
+      var el = document.getElementById("trend-" + s);
+      lazyChart("trend", el, function(){ return trendOption(vid); });
+    });
+  }
+
+  function renderDist(){
+    var host = $("#distBlocks");
+    sectionReset("dist");
+    host.innerHTML = "";
+    if (!state.selected.length){
+      host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque variáveis no topo da página.</div>';
+      return;
+    }
+    state.selected.forEach(function(vid){
+      var v = varMeta(vid);
+      var s = slug(vid);
+      var card = document.createElement("div");
+      card.className = "card dist-card";
+      card.innerHTML =
+        '<div class="card-head"><h3>' + esc(v.label) + '</h3><span class="unit">p10 · p50 · p90</span></div>' +
+        '<div class="chart" id="dist-' + s + '"></div>';
+      host.appendChild(card);
+      var el = document.getElementById("dist-" + s);
+      lazyChart("dist", el, function(){ return distOption(vid); });
+    });
+  }
+
+  function renderSummaryTables(){
+    var host = $("#summaryTables");
+    host.innerHTML = "";
+    if (!state.selected.length){
+      host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque variáveis no topo da página.</div>';
+      return;
+    }
+    state.selected.forEach(function(vid){
+      var v = varMeta(vid);
+      var rows = state.meta.datasets.map(function(d){
+        var s = state.meta.summary[vid][d.id];
+        return "<tr><td><span class=\"soil-dot " + (d.soil === "neossolo" ? "neossolo" : "") + "\"></span>" + esc(d.label) + "</td>" +
+          "<td>" + fmt(s.mean) + "</td><td>" + fmt(s.p10) + "</td><td>" + fmt(s.p50) + "</td><td>" + fmt(s.p90) + "</td>" +
+          "<td>" + fmtSigned(s.trend, 2) + "</td><td>" + trendLabel(s.trend_pct) + "</td>" +
+          "<td>" + fmtSigned(s.delta_pct, 1) + "%</td></tr>";
+      }).join("");
+      var card = document.createElement("div");
+      card.className = "sum-card";
+      card.innerHTML = '<h3>' + esc(v.label) + '</h3>' +
+        '<div class="table-wrap"><table aria-label="Resumo de ' + esc(v.label) + '"><thead><tr>' +
+        '<th>Recorte</th><th>Média</th><th>p10</th><th>p50</th><th>p90</th><th>Tend. / década</th><th>% / década</th><th>Δ 1960s→2020s</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      host.appendChild(card);
+    });
+  }
+
+  /* ---------------- data loading / selection ---------------- */
+  function loadMonthly(vid){
+    if (state.monthly[vid]) return Promise.resolve(state.monthly[vid]);
+    if (state.loadingVars[vid]) return state.loadingVars[vid];
+    var p = fetch("data/mensal/" + vid + ".json").then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(json){
+      state.monthly[vid] = json;
+      delete state.loadingVars[vid];
+      return json;
+    }).catch(function(err){
+      delete state.loadingVars[vid];
+      throw err;
+    });
+    state.loadingVars[vid] = p;
+    return p;
+  }
+
+  function saveSelection(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.selected)); } catch(e){}
+  }
+  function loadSelection(){
+    var all = state.meta.variables.map(function(v){ return v.id; });
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch(e){}
+    if (saved === null || !Array.isArray(saved)){
+      // seleção inicial enxuta: aéreo, solo e respiração
+      var wanted = ["aglivc", "somsc", "resp.1."];
+      var initial = all.filter(function(id){ return wanted.indexOf(id) !== -1; });
+      state.selected = initial.length ? initial : all.slice(0, 1);
+      return;
+    }
+    state.selected = all.filter(function(id){ return saved.indexOf(id) !== -1; });
+  }
+
+  function renderChecks(){
+    var host = $("#varChecks");
+    host.innerHTML = state.meta.variables.map(function(v){
+      return '<label class="check" title="' + esc(v.label + " — " + v.desc) + '">' +
+        '<input type="checkbox" value="' + esc(v.id) + '" aria-label="' + esc(v.label) + '"' +
+        (state.selected.indexOf(v.id) !== -1 ? " checked" : "") + '>' +
+        '<span class="code">' + esc(v.id) + '</span><span class="u">' +
+        (v.kind === "acumulado" ? "acumulado" : "g C m⁻²") + '</span></label>';
+    }).join("");
+  }
+
+  function updateSelectionFromChecks(){
+    var checked = $$("#varChecks input:checked").map(function(cb){ return cb.value; });
+    state.selected = state.meta.variables.map(function(v){ return v.id; }).filter(function(id){
+      return checked.indexOf(id) !== -1;
+    });
+    saveSelection();
+  }
+
+  function renderAll(){
+    if (!state.meta) return;
+    renderAnnual();
+    renderSeasonal();
+    renderHeat();
+    renderTrends();
+    renderDist();
+    renderSummaryTables();
+  }
+
+  function renderDownloads(){
+    var links = [
+      ["data/resumo.csv", "Resumo estatístico", "60 linhas · variáveis × recortes"],
+      ["data/series_anuais.csv", "Séries anuais", "médias de 1960 a 2024"],
+      ["data/meta.json", "Metadados e séries anuais", "JSON usado pela página"]
+    ];
+    state.meta.datasets.forEach(function(d){
+      links.push(["data/csv/" + d.id + ".csv", "Série mensal — " + d.label, "780 meses · 10 variáveis"]);
+    });
+    $("#downloads").innerHTML = links.map(function(l){
+      return '<a class="dl" href="' + l[0] + '" download><span>' + esc(l[1]) +
+        '<span class="small">' + esc(l[2]) + '</span></span><span aria-hidden="true">↓</span></a>';
+    }).join("");
+  }
+
+  function renderCoverage(){
+    var rows = state.meta.datasets.map(function(d){
+      return "<tr><td><span class=\"soil-dot " + (d.soil === "neossolo" ? "neossolo" : "") + "\"></span>" + esc(d.label) + "</td>" +
+        "<td>" + esc(STATE_NAMES[d.state] || d.state) + "</td>" +
+        "<td>" + (d.soil === "neossolo" ? "Neossolo Litólico" : "Estado completo") + "</td>" +
+        "<td>" + (d.valid_km2 !== null ? nf0.format(d.valid_km2) : "—") + "</td>" +
+        "<td>" + (d.coverage_pct !== null ? nf1.format(d.coverage_pct) + "%" : "—") + "</td></tr>";
+    });
+    $("#covTable tbody").innerHTML = rows.join("");
+  }
+
+  /* ---------------- theme ---------------- */
+  function currentTheme(){
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "light" || t === "dark") return t;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem("century-theme", t); } catch(e){}
+    $("#themeBtn").setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+    $("#themeBtn").textContent = t === "dark" ? "☀" : "◐";
+  }
+  function initTheme(){
+    var saved = null;
+    try { saved = localStorage.getItem("century-theme"); } catch(e){}
+    if (saved === "light" || saved === "dark") applyTheme(saved);
+    else $("#themeBtn").textContent = currentTheme() === "dark" ? "☀" : "◐";
+    $("#themeBtn").addEventListener("click", function(){
+      applyTheme(currentTheme() === "dark" ? "light" : "dark");
+      if (state.meta) renderAll();
+    });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){
+      if (!document.documentElement.getAttribute("data-theme") && state.meta) renderAll();
+    });
+  }
+
+  function debounce(fn, ms){
+    var t;
+    return function(){ clearTimeout(t); t = setTimeout(fn, ms); };
+  }
+  function breakpoint(){
+    var w = window.innerWidth;
+    return w < 760 ? 0 : (w <= 900 ? 1 : (w < 1200 ? 2 : 3));
+  }
+
+  /* ---------------- init ---------------- */
+  function init(){
+    initTheme();
+    if (!window.echarts){
+      document.body.insertAdjacentHTML("afterbegin", '<div class="empty">Biblioteca de gráficos não encontrada (vendor/echarts.min.js). Os dados e as tabelas continuam disponíveis.</div>');
+    }
+    fetch("data/meta.json").then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(meta){
+      state.meta = meta;
+      state.heatDataset = meta.datasets.length ? meta.datasets[0].id : "estado_al";
+      loadSelection();
+      renderChecks();
+      var heatSel = $("#heatSelect");
+      heatSel.innerHTML = meta.datasets.map(function(d){
+        return '<option value="' + esc(d.id) + '">' + esc(d.label) + '</option>';
+      }).join("");
+      heatSel.value = state.heatDataset;
+      if (meta.variables.length) $("#kpiVars").textContent = meta.variables.length;
+      if (meta.datasets.length) $("#kpiScenes").textContent = meta.datasets.length;
+      $("#heroScenes").innerHTML = nf0.format(meta.years.length * 12 * meta.variables.length * meta.datasets.length) +
+        "<small>cenas GeoTIFF de 30 m analisadas</small>";
+
+      renderDownloads();
+      renderCoverage();
+      renderAll();
+
+      $("#varChecks").addEventListener("change", function(e){
+        if (e.target && e.target.matches && e.target.matches('input[type="checkbox"]')){
+          updateSelectionFromChecks();
+          renderAll();
+        }
+      });
+      $("#varsAll").addEventListener("click", function(){
+        $$("#varChecks input").forEach(function(cb){ cb.checked = true; });
+        updateSelectionFromChecks();
+        renderAll();
+      });
+      $("#varsNone").addEventListener("click", function(){
+        $$("#varChecks input").forEach(function(cb){ cb.checked = false; });
+        updateSelectionFromChecks();
+        renderAll();
+      });
+      heatSel.addEventListener("change", function(e){
+        state.heatDataset = e.target.value;
+        renderHeat();
+      });
+
+      var lastBp = breakpoint();
+      window.addEventListener("resize", debounce(function(){
+        resizeAll();
+        var n = breakpoint();
+        if (n !== lastBp){ lastBp = n; renderAll(); }
+      }, 160));
+    }).catch(function(err){
+      var msg = '<div class="empty">Não foi possível carregar <code>data/meta.json</code> (' + esc(err.message) +
+        '). Abra a página por um servidor HTTP ou pelo GitHub Pages.</div>';
+      document.querySelector("main").insertAdjacentHTML("afterbegin", msg);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>

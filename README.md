@@ -1,0 +1,75 @@
+# CENTURY 30 m — estados e Neossolo Litólico
+
+Página de análise das saídas mensais do modelo **CENTURY** em resolução de **30 m**
+para Alagoas, Pernambuco e Sergipe, no estado completo e nos recortes de
+**Neossolo Litólico**.
+
+- Período: **jan/1960 a dez/2024** (65 anos, mensal)
+- Variáveis: **10** (pools de carbono + respiração)
+- Recortes: **6** (3 estados × 2 classes de recorte)
+- Cenas processadas: **46.800** GeoTIFFs
+
+A página é estática e foi feita para o GitHub Pages. Os rasters originais
+(≈ 184 GB) não entram no repositório; aqui ficam apenas os agregados e a análise.
+
+As variáveis **nunca são misturadas no mesmo gráfico**: caixas de seleção no topo
+escolhem quais variáveis aparecem, e cada uma ganha blocos próprios de séries
+anuais, sazonalidade, mapa mensal, tendência e distribuição espacial. A seleção
+fica salva no navegador (localStorage). Os gráficos são renderizados sob demanda
+ao rolar a página.
+
+## Estrutura
+
+```
+index.html                 página de análise (ECharts local)
+vendor/echarts.min.js      biblioteca de gráficos (Apache ECharts 5.5.1)
+data/meta.json             metadados, séries anuais, climatologia e resumo
+data/mensal/<variavel>.json séries mensais completas (780 pontos por variável e recorte)
+data/csv/<recorte>.csv     série mensal em CSV (10 variáveis por linha)
+data/resumo.csv            resumo estatístico (60 combinações)
+data/series_anuais.csv     médias anuais (60 séries)
+```
+
+## Metodologia
+
+Para cada cena (variável × mês), os pixels válidos (não-NaN) foram amostrados de
+forma sistemática: **24 bandas horizontais**, **5% das linhas** de cada banda e
+passo de 2 colunas (≈ 2,5% dos pixels). A amostragem foi validada contra leituras
+integrais, com erro típico abaixo de 1% na média. Sobre a amostra calculam-se
+média, desvio, mínimo, máximo e percentis p10/p50/p90.
+
+- **Série anual:** média dos 12 meses de cada ano. Para `resp.1.`, que é
+  acumulada dentro do ano (reinicia em janeiro), o valor anual é o total de
+  dezembro.
+- **Climatologia mensal:** média de cada mês ao longo de 1960–2024.
+- **Tendência:** mínimos quadrados sobre as séries anuais; percentual por década
+  relativo à média do período.
+- **Δ 1960s→2020s:** média de 2015–2024 menos média de 1960–1969.
+- **Área:** pixels válidos × 900 m² (30 × 30 m).
+
+### Unidades e leitura
+
+Os valores estão em **g C m⁻²**. As variáveis são pools de carbono; `resp.1.` é a
+respiração anual de CO₂ da decomposição (não marcado), com o raster mensal
+acumulando dentro do ano (dezembro = total anual). Não some variáveis diferentes
+sem ponderação.
+
+O recorte de Neossolo Litólico é um subconjunto de células do estado, não uma
+área equivalente: comparações “Estado × Neossolo” descrevem médias por pixel,
+não o efeito isolado do solo. Médias regionais não representam cada talhão.
+
+## Pré-visualizar
+
+A página usa `fetch` para carregar os dados, então precisa de um servidor HTTP
+(o GitHub Pages já faz isso):
+
+```bash
+python -m http.server 8000
+# abra http://localhost:8000
+```
+
+## Publicação
+
+O repositório está preparado para o GitHub Pages na branch `main`, servindo a
+raiz do projeto (`index.html` na raiz). Basta ativar *Settings → Pages →
+Deploy from a branch → main / (root)*.
