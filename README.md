@@ -36,8 +36,9 @@ data/mensal/<variavel>.json séries mensais completas (780 pontos por variável 
 data/csv/<recorte>.csv     série mensal em CSV (10 variáveis por linha)
 data/resumo.csv            resumo estatístico (120 combinações)
 data/series_anuais.csv     médias anuais (120 séries)
-data/maps/<variavel>/<recorte>.png  mapas anuais de 2024 (estado e Neossolo)
-data/maps/meta.json        ano e escalas de cor dos mapas
+data/maps/<variavel>/<ano>/<recorte>.png  mapas anuais (1960, 1970, 1980, 1990,
+                          2000, 2010, 2020 e 2024)
+data/maps/meta_years.json anos e escalas de cor fixas por variável
 ```
 
 ## Metodologia
@@ -63,13 +64,14 @@ média, desvio, mínimo, máximo e percentis p10/p50/p90.
 - **Série anual:** média dos meses da janela em cada ano. Para `resp.1.`, que é
   acumulada dentro do ano (reinicia em janeiro), o valor anual é o acumulado no
   último mês da janela (dezembro para a janela completa).
-- **Mapas anuais:** 2024, com média de jan–dez (dezembro para `resp.1.`) e escala
-  de cor fixa por variável, permitindo comparar estado e Neossolo espacialmente.
-  Os mapas mostram o formato inteiro do estado (continente em PE; Fernando de
-  Noronha fica fora) com o contorno da malha municipal do IBGE 2025
-  (`BR_Municipios_2025`), dissolvida por UF, e posicionam a cena dentro dele.
-  A cena cobre 52% da área de AL, 91% de PE e 90% de SE; branco dentro do
-  contorno = área do estado sem dado.
+- **Mapas anuais:** 1960, 1970, 1980, 1990, 2000, 2010, 2020 e 2024, com média de
+  jan–dez (dezembro para `resp.1.`). Cada variável tem uma **escala de cor fixa
+  entre todos os anos** (p2–p98 globais) e uma **rampa de cor própria**, o que
+  permite comparar anos dentro da variável. Os mapas mostram o formato inteiro do
+  estado (continente em PE; Fernando de Noronha fica fora) com o contorno da
+  malha municipal do IBGE 2025 (`BR_Municipios_2025`), dissolvida por UF, e
+  posicionam a cena dentro dele. A cena cobre 52% da área de AL, 91% de PE e 90%
+  de SE; branco dentro do contorno = área do estado sem dado.
 - **Climatologia mensal:** média de cada mês ao longo de 1960–2024.
 - **Tendência:** mínimos quadrados sobre as séries anuais; percentual por década
   relativo à média do período.
