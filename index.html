@@ -291,8 +291,6 @@
         <span class="flabel">Classe de solo</span>
         <select id="classSel" aria-label="Classe de solo">
           <option value="estado">Estado</option>
-          <option value="both">Estado + Neossolo</option>
-          <option value="neossolo">Neossolo</option>
           <option value="par">Comparação Neossolo (params.)</option>
           <option value="par_estado">Comparação Estado (params.)</option>
         </select>
@@ -378,8 +376,9 @@
         <ul>
           <li><strong>Variáveis:</strong> cada uma em gráfico próprio; nunca são misturadas.</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
-          <li><strong>Classe:</strong> só estado, estado + Neossolo, só Neossolo,
-            <strong>Comparação Neossolo (params.)</strong> ou <strong>Comparação Estado (params.)</strong>.</li>
+          <li><strong>Classe:</strong> <strong>Estado</strong>, <strong>Comparação Neossolo (params.)</strong>
+            ou <strong>Comparação Estado (params.)</strong>. Na visão Mapas a classe fica desativada
+            e são sempre exibidos Estado e Neossolo.</li>
           <li><strong>Ano:</strong> um ano específico ou todos; <strong>meses:</strong> mês único ou janela.</li>
           <li><strong>Visão:</strong> mensal, anual, distribuição espacial, mapa de calor ou mapas.</li>
         </ul>
@@ -528,7 +527,7 @@
     return {
       vars: vars.length ? vars : ids.slice(0, 1),
       states: STATES.slice(),
-      classMode: "both",
+      classMode: "estado",
       year: 2024,
       m0: 1,
       m1: 12,
@@ -545,7 +544,7 @@
       var ids = state.meta.variables.map(function(v){ return v.id; });
       if (Array.isArray(saved.vars)) f.vars = ids.filter(function(id){ return saved.vars.indexOf(id) !== -1; });
       if (Array.isArray(saved.states)) f.states = STATES.filter(function(sc){ return saved.states.indexOf(sc) !== -1; });
-      if (["estado","both","neossolo","par","par_estado"].indexOf(saved.classMode) !== -1) f.classMode = saved.classMode;
+      if (["estado","par","par_estado"].indexOf(saved.classMode) !== -1) f.classMode = saved.classMode;
       if (saved.year === "all" || (Number.isInteger(saved.year) && saved.year >= Y0 && saved.year <= Y1)) f.year = saved.year;
       if (Number.isInteger(saved.m0) && saved.m0 >= 1 && saved.m0 <= 12) f.m0 = saved.m0;
       if (Number.isInteger(saved.m1) && saved.m1 >= 1 && saved.m1 <= 12) f.m1 = saved.m1;
@@ -585,7 +584,7 @@
     var f = state.filters;
     // comparações não têm mapas próprios: a visão de mapas volta aos recortes originais
     var mode = f.classMode;
-    if (f.view === "maps" && (mode === "par" || mode === "par_estado")) mode = "both";
+    if (f.view === "maps") mode = "both";
     var out = [];
     f.states.forEach(function(sc){
       var sl = sc.toLowerCase();
@@ -1330,6 +1329,7 @@
     $$("#varChips input").forEach(function(cb){ cb.checked = f.vars.indexOf(cb.value) !== -1; });
     $$("#stateChips input").forEach(function(cb){ cb.checked = f.states.indexOf(cb.value) !== -1; });
     $("#classSel").value = f.classMode;
+    $("#classSel").disabled = f.view === "maps";
     $$("#viewSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-view") === f.view ? "true" : "false"); });
     var yearLocked = f.view === "heat" || f.view === "annual" || f.view === "maps";
     $("#yearSel").value = f.view === "maps" ? String(mapYear())
@@ -1353,17 +1353,13 @@
     var hint = f.view === "heat"
       ? "No mapa de calor todos os anos são exibidos; o filtro de ano fica desativado."
       : (f.view === "annual" ? "Na visão anual, todas as séries de 1960–2024 são exibidas; o filtro de ano fica desativado."
-        : (f.view === "maps" ? "Os mapas usam o ano de " + mapYear() + " (jan–dez; dezembro para resp.1.); filtros de ano e meses ficam desativados."
+        : (f.view === "maps" ? "Os mapas usam o ano de " + mapYear() + " (jan–dez; dezembro para resp.1.); filtros de ano e meses ficam desativados. Os mapas mostram sempre Estado e Neossolo."
           : ""));
-    if (f.classMode === "par"){
-      hint += f.view === "maps"
-        ? " No modo Comparação Neossolo (params.), os mapas mostram os recortes originais (Estado e Neossolo)."
-        : " Sólido: Neossolo com os parâmetros do estado (leitura da rodada do estado nessa área). Tracejado: Neossolo com parâmetros próprios (rodada separada).";
+    if (f.classMode === "par" && f.view !== "maps"){
+      hint += " Sólido: Neossolo com os parâmetros do estado (leitura da rodada do estado nessa área). Tracejado: Neossolo com parâmetros próprios (rodada separada).";
     }
-    if (f.classMode === "par_estado"){
-      hint += f.view === "maps"
-        ? " No modo Comparação Estado (params.), os mapas mostram os recortes originais (Estado e Neossolo)."
-        : " Sólido: rodada do estado. Tracejado: composto — rodada do Neossolo sobreposta apenas na pegada do Neossolo.";
+    if (f.classMode === "par_estado" && f.view !== "maps"){
+      hint += " Sólido: rodada do estado. Tracejado: composto — rodada do Neossolo sobreposta apenas na pegada do Neossolo.";
     }
     $("#filterHint").textContent = hint.trim();
     renderLegend();

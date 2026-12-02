@@ -16,8 +16,8 @@ A página é estática e foi feita para o GitHub Pages. Os rasters originais
 (≈ 184 GB) não entram no repositório; aqui ficam apenas os agregados e a análise.
 
 A página funciona como um dashboard: filtros de **variáveis** (siglas), **estados**,
-**classe de solo** (estado completo, estado + Neossolo, só Neossolo,
-**Comparação Neossolo (params.)** ou **Comparação Estado (params.)**),
+**classe de solo** (**Estado**, **Comparação Neossolo (params.)** ou
+**Comparação Estado (params.)**),
 **ano**, **janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
 cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
