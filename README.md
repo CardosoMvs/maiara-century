@@ -24,7 +24,9 @@ com um estado selecionado: a cor indica a variável e o tracejado, a rodada. Os 
 **janela de meses** e **visão** (mensal, anual, distribuição, calor, mapas ou
 **comparar mapas** — matriz variáveis × anos).
 Há ainda **somsc em t/ha** (1 t/ha = 100 g/m²), faixa **p5–p95 estimada** na
-distribuição, **download PNG/CSV** por gráfico e **dicionário de variáveis**.
+distribuição, **download PNG/CSV** por gráfico, **dicionário de variáveis** e
+**downloads completos** (estatísticas por cena e mapas em zip). Os CSVs por
+recorte trazem também a coluna `somsc_t_ha`.
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
 cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
 Neossolo. A seleção fica salva no navegador (localStorage).
@@ -44,6 +46,10 @@ data/maps/<variavel>/<ano>/<recorte>.png  mapas anuais (1960, 1970, 1980, 1990,
 data/maps/<variavel>/<ano>/diff_neos_<uf>.png  diferença Neossolo − Estado
 data/maps/meta_years.json anos e escalas de cor fixas por variável
 data/maps/meta_diff.json  escala divergente fixa por variável
+data/downloads/stats_30m.csv        estatísticas por cena (46.800)
+data/downloads/stats_paired.csv     comparação pareada (23.400)
+data/downloads/stats_composite.csv  cenário composto (23.400)
+data/downloads/maps/<variavel>.zip  mapas por variável (8 anos + Δ)
 ```
 
 ## Metodologia

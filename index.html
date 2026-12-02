@@ -2132,7 +2132,17 @@
       ["data/meta.json", "Metadados e séries anuais", "JSON da página"]
     ];
     state.meta.datasets.forEach(function(d){
-      links.push(["data/csv/" + d.id + ".csv", "Série mensal — " + d.label, "780 meses · 10 variáveis"]);
+      links.push(["data/csv/" + d.id + ".csv", "Série mensal — " + d.label, "780 meses · 10 variáveis + somsc t/ha"]);
+    });
+    links.push(["data/downloads/stats_30m.csv", "Estatísticas por cena — agregação",
+      "46.800 linhas · média, desvio, percentis"]);
+    links.push(["data/downloads/stats_paired.csv", "Estatísticas pareadas (mesmos pixels)",
+      "23.400 linhas · diferença, correlação"]);
+    links.push(["data/downloads/stats_composite.csv", "Estatísticas do cenário composto",
+      "23.400 linhas · estado com Neossolo sobreposto"]);
+    state.meta.variables.forEach(function(v){
+      links.push(["data/downloads/maps/" + slug(v.id) + ".zip",
+        "Mapas — " + v.label + " (" + v.id + ")", "8 anos · normal + Δ · zip"]);
     });
     $("#downloads").innerHTML = links.map(function(l){
       return '<a class="dl" href="' + l[0] + '" download><span>' + esc(l[1]) +
