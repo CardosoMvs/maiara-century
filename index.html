@@ -275,6 +275,10 @@
     font-size:11px; color:var(--text-secondary); font-weight:650;
   }
   .mc-var small{display:block; color:var(--text-secondary); font-size:10.5px; margin-top:2px}
+  .mc-bar{
+    display:block; width:100%; height:8px; margin-top:5px; border-radius:4px;
+    border:1px solid var(--border);
+  }
   .mc-cell{margin:0}
   .mc-cell img{width:100%; height:auto; display:block; border:1px solid var(--border); border-radius:8px; background:var(--surface-2)}
   .mc-cell figcaption{font-size:10.5px; color:var(--text-secondary); margin-top:3px}
@@ -1674,10 +1678,13 @@
           '" loading="lazy" onerror="this.alt=\'Mapa indisponível\';this.classList.add(\'map-missing\')">' +
           '<figcaption>' + y + '</figcaption></figure>';
       }).join("");
+      var ramp = kind === "diff" ? MAP_DIV : (MAP_RAMPS[vid] || MAP_BLUE);
       return '<div class="mc-row" style="--n:' + years.length + '">' +
         '<div class="mc-var"><strong>' + esc(v.label) + '</strong>' +
         '<span class="code">' + esc(v.id) + '</span>' +
-        '<small>' + mcScaleText(vid, kind) + '</small></div>' + cells + '</div>';
+        '<small>' + mcScaleText(vid, kind) + '</small>' +
+        '<span class="mc-bar" style="background:linear-gradient(90deg,' + ramp.join(',') + ')"></span>' +
+        '</div>' + cells + '</div>';
     }).join("");
     var kindLabel = kind === "diff" ? "Δ Neossolo − Estado"
       : (kind === "neossolo" ? "Neossolo" : "Estado");
