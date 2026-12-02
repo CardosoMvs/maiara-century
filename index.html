@@ -192,6 +192,23 @@
     font:inherit; font-size:13px; font-weight:600; border-radius:9px; padding:8px 14px; cursor:pointer;
   }
   .var-tabs{display:flex; flex-wrap:wrap; gap:7px; margin:16px 0 0}
+  .versions{
+    margin:14px 0 0; border:1px solid var(--border); border-radius:12px;
+    background:var(--surface-1); padding:10px 14px;
+  }
+  .versions summary{cursor:pointer; font-size:13px; font-weight:650; color:var(--text-primary)}
+  .versions summary::marker{color:var(--accent)}
+  .versions-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px}
+  .ver h4{font-size:13px; margin:8px 0 4px; font-weight:650}
+  .ver p{font-size:12px; color:var(--text-secondary); margin:0 0 4px; line-height:1.35}
+  .ver small{font-size:10.5px; color:var(--text-secondary)}
+  .ver-fig{
+    position:relative; border:1px solid var(--border); border-radius:8px;
+    background:var(--surface-2); overflow:hidden;
+  }
+  .ver-fig img{display:block; width:100%; height:auto}
+  .ver-fig.composite img.overlay{position:absolute; inset:0}
+  .versions-note{font-size:11.5px; color:var(--text-secondary); margin:10px 0 2px; line-height:1.4}
   .vtab{
     display:inline-flex; align-items:baseline; gap:7px; border:1px solid var(--border);
     background:var(--surface-1); color:var(--text-secondary); border-radius:9px;
@@ -351,6 +368,7 @@
     .dash-chart.heat{height:400px}
     .dash-chart.dist{height:310px}
     .var-tabs{margin-top:12px}
+    .versions-grid{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -476,6 +494,36 @@
       </div>
       <button class="filters-btn" id="filtersBtn" type="button">Filtros</button>
     </header>
+    <details class="versions" id="versions" open>
+      <summary>Entenda as 3 versões dos dados</summary>
+      <div class="versions-grid">
+        <div class="ver">
+          <div class="ver-fig"><img alt="Mapa do estado com a rodada do estado" data-vimg="estado"></div>
+          <h4>Estado</h4>
+          <p>Modelo rodado com parâmetros para <strong>todo o estado</strong>, sem distinguir o tipo de solo.</p>
+          <small>Linha sólida · área do estado inteiro</small>
+        </div>
+        <div class="ver">
+          <div class="ver-fig"><img alt="Mapa do recorte de Neossolo" data-vimg="neossolo"></div>
+          <h4>Neossolo (params. próprios)</h4>
+          <p>Modelo rodado <strong>apenas na área de Neossolo Litólico</strong>, com parâmetros ajustados a esse solo.</p>
+          <small>Linha tracejada · só a pegada do Neossolo</small>
+        </div>
+        <div class="ver">
+          <div class="ver-fig composite">
+            <img alt="Mapa do estado" data-vimg="estado">
+            <img alt="Pegada do Neossolo destacada sobre o estado" data-vimg="footprint" class="overlay">
+          </div>
+          <h4>Estado + Neossolo (params.)</h4>
+          <p><strong>Sobreposição</strong>: fora da pegada vale a versão Estado; dentro dela vale a versão Neossolo.
+            <span class="muted">Pegada destacada em laranja.</span></p>
+          <small>Comparar Estado · estatística do estado inteiro</small>
+        </div>
+      </div>
+      <p class="versions-note">Nos gráficos: <strong>sólido</strong> = Estado; <strong>tracejado</strong> = Neossolo/composto.
+        <strong>Comparar Neossolo</strong> compara as duas versões nos mesmos pixels;
+        <strong>Comparar Estado</strong> compara o estado inteiro com a sobreposição.</p>
+    </details>
     <div class="kpi-grid" id="kpis">
     <div class="kpi"><div class="k-label">Área dos recortes</div><div class="k-value" id="kArea">—</div><div class="k-sub" id="kAreaSub">—</div></div>
     <div class="kpi"><div class="k-label">Recortes ativos</div><div class="k-value" id="kSeries">—</div><div class="k-sub">estados × classes</div></div>
@@ -2118,6 +2166,16 @@
     $("#dictTable tbody").innerHTML = rows.join("");
   }
 
+  function renderVersions(){
+    var v = dataVersion();
+    $$("#versions [data-vimg]").forEach(function(img){
+      var kind = img.getAttribute("data-vimg");
+      img.src = kind === "footprint"
+        ? "data/maps/explainer/footprint_al.png?v=" + v
+        : "data/maps/aglivc/2024/" + (kind === "estado" ? "estado_al" : "neossolo_al") + ".png?v=" + v;
+    });
+  }
+
   function downloadBlob(text, name, type){
     var blob = new Blob([text], {type: type});
     var url = URL.createObjectURL(blob);
@@ -2297,6 +2355,8 @@
       renderDownloads();
       renderCoverage();
       renderDictionary();
+      renderVersions();
+      if (window.innerWidth <= 900 && $("#versions")) $("#versions").open = false;
       renderDashboard();
 
       var lastBp = breakpoint();
