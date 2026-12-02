@@ -149,8 +149,8 @@
   .seq-bar{display:inline-block; height:10px; width:200px; border-radius:5px; border:1px solid var(--border)}
   .muted{color:var(--text-secondary)}
   .leg-item{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
-  .leg-line{width:16px; height:0; border-top:2px solid var(--c, var(--text-secondary)); border-radius:2px}
-  .leg-line.dashed{border-top-style:dashed}
+  .leg-line{display:inline-block; width:16px; height:2px; background:var(--c, var(--text-secondary)); border-radius:1px; vertical-align:middle}
+  .leg-line.dashed{background:repeating-linear-gradient(90deg, var(--c, var(--text-secondary)) 0 4px, transparent 4px 7px)}
   .filter-hint{font-size:11px; color:var(--text-secondary); margin-top:3px}
 
   /* kpis */
@@ -200,9 +200,9 @@
   tbody td{padding:6px 10px; border-bottom:1px solid var(--grid); white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums}
   tbody tr:last-child td{border-bottom:0}
   tbody tr:hover td{background:var(--surface-2)}
-  .mini-line{display:inline-block; width:13px; height:0; border-top:2px solid var(--c); margin-right:6px; vertical-align:2px}
+  .mini-line{display:inline-block; width:13px; height:2px; background:var(--c); margin-right:6px; vertical-align:2px; border-radius:1px}
   @media (max-width: 700px){ th.opt, td.opt{display:none} }
-  .mini-line.dashed{border-top-style:dashed}
+  .mini-line.dashed{background:repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px)}
   .table-note{font-size:11.5px; color:var(--text-secondary); margin:7px 2px 0}
   .vals{margin-top:8px}
   .vals summary{cursor:pointer; font-size:12px; color:var(--text-secondary); padding:2px 0}
@@ -292,7 +292,7 @@
           <button type="button" data-class="estado">Estado</button>
           <button type="button" data-class="both">Estado + Neossolo</button>
           <button type="button" data-class="neossolo">Neossolo</button>
-          <button type="button" data-class="par" title="Compara a rodada do estado com a rodada própria do Neossolo, nos mesmos pixels">2 rodadas</button>
+          <button type="button" data-class="par" title="Neossolo com parâmetros do estado × Neossolo com parâmetros próprios, nos mesmos pixels">2 rodadas</button>
         </div>
       </div>
       <div class="fg fg-year">
@@ -377,7 +377,8 @@
           <li><strong>Variáveis:</strong> cada uma em gráfico próprio; nunca são misturadas.</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
           <li><strong>Classe:</strong> só estado, estado + Neossolo, só Neossolo, ou <strong>2 rodadas</strong>
-            (rodada do estado × rodada própria do Neossolo nos mesmos pixels; o Neossolo é a linha tracejada).</li>
+            (Neossolo com parâmetros do estado × Neossolo com parâmetros próprios, nos mesmos pixels;
+            os parâmetros próprios são a linha tracejada).</li>
           <li><strong>Ano:</strong> um ano específico ou todos; <strong>meses:</strong> mês único ou janela.</li>
           <li><strong>Visão:</strong> mensal, anual, distribuição espacial, mapa de calor ou mapas.</li>
         </ul>
@@ -406,11 +407,18 @@
           áreas sem dados ficam em branco. A escala de cor é única por variável (p2–p98 dos mapas).</p>
       </div>
       <div class="method">
-        <h3>Comparação pareada (2 rodadas)</h3>
-        <p>O recorte <strong>Estado (área do Neossolo)</strong> usa a rodada do estado restrita aos
-          mesmos pixels da pegada do Neossolo Litólico. No modo <strong>2 rodadas</strong>, essa série
-          é comparada com a rodada própria do Neossolo (parâmetros específicos), pixel a pixel,
-          isolando o efeito dos parâmetros do modelo.</p>
+        <h3>Comparação pareada: parâmetros do estado × parâmetros do Neossolo</h3>
+        <p>São três leituras da mesma área de Neossolo Litólico:</p>
+        <ul>
+          <li><strong>Estado</strong> — rodada do estado inteiro, com os parâmetros usados para o estado.</li>
+          <li><strong>Neossolo (params. estado)</strong> — a mesma rodada do estado, lida somente nos
+            pixels do Neossolo. Não é uma nova simulação: é a rodada do estado restrita a essa área.</li>
+          <li><strong>Neossolo (params. próprios)</strong> — rodada separada, feita apenas para o recorte
+            de Neossolo, com parâmetros próprios.</li>
+        </ul>
+        <p>No modo <strong>2 rodadas</strong>, as duas últimas são comparadas nos mesmos pixels:
+          linha sólida = parâmetros do estado; linha tracejada = parâmetros próprios. A diferença
+          entre elas isola o efeito dos parâmetros do modelo, sem diferença de área.</p>
       </div>
       <div class="method">
         <h3>Estatística por cena</h3>
@@ -576,9 +584,9 @@
       var sl = sc.toLowerCase();
       if (mode === "par"){
         out.push({ds: "estado_na_area_" + sl, state: sc, soil: "estado_na_area",
-                  label: sc + " · Estado (área)", color: stateColor(sc)});
+                  label: sc + " · Neossolo (params. estado)", color: stateColor(sc)});
         out.push({ds: "neossolo_" + sl, state: sc, soil: "neossolo",
-                  label: sc + " · Neossolo", color: stateColor(sc)});
+                  label: sc + " · Neossolo (params. próprios)", color: stateColor(sc)});
         return;
       }
       if (mode !== "neossolo"){
@@ -1165,7 +1173,8 @@
         '<header class="dash-head">' +
           '<div class="dash-title"><h3>' + esc(v.label) + '<span class="title-code">' + esc(v.id) + '</span></h3>' +
           '<p class="dash-sub">' + esc(viewDescription(vid)) + ' · ' +
-          (v.kind === "acumulado" ? "g C m⁻² acumulado" : "g C m⁻²") + '</p></div>' +
+          (v.kind === "acumulado" ? "g C m⁻² acumulado" : "g C m⁻²") +
+          (f.classMode === "par" && f.view !== "maps" ? " · 2 parametrizações" : "") + '</p></div>' +
           '<p class="dash-note">' + panelNote(statsMap, active) + '</p>' +
         '</header>';
       if (f.view === "maps"){
@@ -1323,12 +1332,17 @@
       return '<option value="' + esc(s.ds) + '">' + esc(s.label) + '</option>';
     }).join("");
     if (f.heatSeries) $("#heatSeriesSel").value = f.heatSeries;
-    $("#filterHint").textContent = f.view === "heat"
+    var hint = f.view === "heat"
       ? "No mapa de calor todos os anos são exibidos; o filtro de ano fica desativado."
       : (f.view === "annual" ? "Na visão anual, todas as séries de 1960–2024 são exibidas; o filtro de ano fica desativado."
         : (f.view === "maps" ? "Os mapas usam o ano de " + mapYear() + " (jan–dez; dezembro para resp.1.); filtros de ano e meses ficam desativados."
-          : "")) + (f.classMode === "par" && f.view === "maps"
-            ? " No modo 2 rodadas, os mapas mostram os recortes originais (Estado e Neossolo)." : "");
+          : ""));
+    if (f.classMode === "par"){
+      hint += f.view === "maps"
+        ? " No modo 2 rodadas, os mapas mostram os recortes originais (Estado e Neossolo)."
+        : " Sólido: Neossolo com os parâmetros do estado (leitura da rodada do estado nessa área). Tracejado: Neossolo com parâmetros próprios (rodada separada).";
+    }
+    $("#filterHint").textContent = hint.trim();
     renderLegend();
   }
 
@@ -1377,7 +1391,7 @@
         esc(d.label) + "</td>" +
         "<td>" + esc(STATE_NAMES[d.state] || d.state) + "</td>" +
         "<td>" + (d.soil === "neossolo" ? "Neossolo Litólico"
-          : (d.soil === "estado_na_area" ? "Estado (área do Neossolo)" : "Estado completo")) + "</td>" +
+          : (d.soil === "estado_na_area" ? "Neossolo (params. estado)" : "Estado completo")) + "</td>" +
         "<td>" + (d.valid_km2 !== null ? nf0.format(d.valid_km2) : "—") + "</td>" +
         "<td>" + (d.coverage_pct !== null ? nf1.format(d.coverage_pct) + "%" : "—") + "</td></tr>";
     });

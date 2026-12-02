@@ -43,10 +43,13 @@ passo de 2 colunas (≈ 2,5% dos pixels). A amostragem foi validada contra leitu
 integrais, com erro típico abaixo de 1% na média. Sobre a amostra calculam-se
 média, desvio, mínimo, máximo e percentis p10/p50/p90.
 
-- **Comparação pareada (2 rodadas):** para cada cena, os mesmos pixels da pegada
-  do Neossolo são lidos nas duas rodadas. A série “Estado (área do Neossolo)” é a
-  rodada do estado restrita a esses pixels; comparada com a rodada própria do
-  Neossolo, ela isola o efeito dos parâmetros do modelo.
+- **Comparação pareada (2 rodadas):** três leituras da área de Neossolo —
+  (1) **Estado**: rodada do estado inteiro; (2) **Neossolo (params. estado)**: a
+  mesma rodada do estado, lida apenas nos pixels do Neossolo; (3) **Neossolo
+  (params. próprios)**: rodada separada, com parâmetros próprios. No modo
+  2 rodadas, (2) e (3) são comparadas nos mesmos pixels: sólido = parâmetros do
+  estado, tracejado = parâmetros próprios; a diferença isola o efeito dos
+  parâmetros do modelo.
 - **Série anual:** média dos meses da janela em cada ano. Para `resp.1.`, que é
   acumulada dentro do ano (reinicia em janeiro), o valor anual é o acumulado no
   último mês da janela (dezembro para a janela completa).
