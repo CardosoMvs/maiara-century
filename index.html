@@ -504,6 +504,14 @@
   function slug(vid){ return String(vid).replace(/[^a-zA-Z0-9]/g, "_"); }
   function varMeta(vid){ return state.meta.variables.filter(function(v){ return v.id === vid; })[0]; }
   function dsMeta(dsId){ return state.meta.datasets.filter(function(d){ return d.id === dsId; })[0]; }
+  function dataVersion(){
+    var m = state.meta || {};
+    return encodeURIComponent(m.build || m.generated || "1");
+  }
+  function dsObj(vid, dsId){
+    var m = state.monthly[vid];
+    return (m && m.datasets) ? m.datasets[dsId] : null;
+  }
   function stateColor(sc){ return css("--s-" + sc.toLowerCase()); }
   function dashedSoil(soil){ return soil === "neossolo" || soil === "estado_mais_neossolo"; }
   function idx(year, month){ return (year - Y0) * 12 + (month - 1); }
@@ -753,7 +761,14 @@
   function plottedData(vid, s){
     var f = state.filters, w = calcWindow(), ey = calcYear();
     var kind = varMeta(vid).kind;
-    var arr = state.monthly[vid].datasets[s.ds].mean;
+    var obj = dsObj(vid, s.ds);
+    if (!obj || !obj.mean){
+      var labels = f.view === "monthly"
+        ? (function(){ var a = []; for (var m = w[0]; m <= w[1]; m++) a.push(MONTH_LABELS[m-1]); return a; })()
+        : YEARS.slice();
+      return {labels: labels, data: labels.map(function(){ return null; })};
+    }
+    var arr = obj.mean;
     if (f.view === "monthly") return monthlySeries(arr, ey, w[0], w[1]);
     return annualSeries(arr, kind, w[0], w[1]);
   }
@@ -761,7 +776,8 @@
   function seriesStats(vid, s){
     var f = state.filters, w = calcWindow(), ey = calcYear();
     var kind = varMeta(vid).kind;
-    var obj = state.monthly[vid].datasets[s.ds];
+    var obj = dsObj(vid, s.ds);
+    if (!obj) return {mean: NaN, min: NaN, max: NaN, p10: NaN, p50: NaN, p90: NaN, trend: null};
     var plotted;
     if (f.view === "maps"){
       var ann = annualSeries(obj.mean, kind, 1, 12);
@@ -1142,7 +1158,7 @@
       return '<div class="map-state"><h4>' + esc(STATE_NAMES[sc]) + ' <span>· ' + sc + '</span></h4>' +
         '<div class="map-pair' + (list.length === 1 ? " single" : "") + '">' +
         list.map(function(s){
-          var src = "data/maps/" + slug(vid) + "/" + s.ds + ".png";
+          var src = "data/maps/" + slug(vid) + "/" + s.ds + ".png?v=" + dataVersion();
           return '<figure class="map-fig"><img src="' + src + '" alt="Mapa anual ' + mapYear() + ' — ' +
             esc(s.label) + '" loading="lazy" ' +
             'onerror="this.alt=\'Mapa indisponível\';this.classList.add(\'map-missing\')">' +
@@ -1241,9 +1257,10 @@
     Promise.all(state.filters.vars.map(loadMonthly)).then(function(){
       if (token !== state.renderToken) return;
       buildPanels();
-    }).catch(function(){
+    }).catch(function(err){
+      console.error(err);
       if (token !== state.renderToken) return;
-      host.innerHTML = '<div class="empty">Não foi possível carregar as séries mensais.</div>';
+      host.innerHTML = '<div class="empty">Não foi possível carregar as séries mensais. Recarregue a página (Ctrl+R).</div>';
     });
   }
 
@@ -1376,7 +1393,7 @@
   function loadMonthly(vid){
     if (state.monthly[vid]) return Promise.resolve(state.monthly[vid]);
     if (state.loading[vid]) return state.loading[vid];
-    var p = fetch("data/mensal/" + vid + ".json").then(function(r){
+    var p = fetch("data/mensal/" + vid + ".json?v=" + dataVersion()).then(function(r){
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function(json){
@@ -1459,12 +1476,12 @@
     if (!window.echarts){
       document.body.insertAdjacentHTML("afterbegin", '<div class="empty">Biblioteca de gráficos não encontrada (vendor/echarts.min.js). Os dados e as tabelas continuam disponíveis.</div>');
     }
-    fetch("data/meta.json").then(function(r){
+    fetch("data/meta.json", {cache: "no-cache"}).then(function(r){
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function(meta){
       state.meta = meta;
-      return fetch("data/maps/meta.json").then(function(r){
+      return fetch("data/maps/meta.json?v=" + dataVersion(), {cache: "no-cache"}).then(function(r){
         return r.ok ? r.json() : null;
       }).catch(function(){ return null; });
     }).then(function(mapMeta){
