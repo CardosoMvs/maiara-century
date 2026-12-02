@@ -21,12 +21,14 @@ celular), **um gráfico por variável marcada** e, em cada gráfico, a opção d
 quando há mais de uma). Nos modos de comparação, a combinação fica disponível
 com um estado selecionado: a cor indica a variável e o tracejado, a rodada. Os filtros são **variáveis** (siglas), **estados**,
 **comparação** (Só Estado, Comparar Neossolo ou Comparar Estado), **ano**,
-**janela de meses** e **visão** (mensal, anual, distribuição, calor, mapas ou
-**comparar mapas** — matriz variáveis × anos).
+**janela de meses** e **visão** (mensal, anual, distribuição, calor, mapas,
+**comparar mapas** — matriz variáveis × anos — ou **sensibilidade**).
 Há ainda **somsc em t/ha** (1 t/ha = 100 g/m²), faixa **p5–p95 estimada** na
 distribuição, **download PNG/CSV** por gráfico, **dicionário de variáveis** e
 **downloads completos** (estatísticas por cena e mapas em zip). Os CSVs por
-recorte trazem também a coluna `somsc_t_ha`.
+recorte trazem também a coluna `somsc_t_ha`. A visão **Sensibilidade** resume
+Δ, IC95% e p (★ p&lt;0,05) entre as rodadas e os totais de carbono em toneladas;
+os filtros ficam na URL e o botão **Imprimir / PDF** gera o relatório da seleção.
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
 cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
 Neossolo. A seleção fica salva no navegador (localStorage).
@@ -84,7 +86,8 @@ média, desvio, mínimo, máximo e percentis p10/p50/p90.
   posicionam a cena dentro dele. A cena cobre 52% da área de AL, 91% de PE e 90%
   de SE; branco dentro do contorno = área do estado sem dado.
   Em **Tipo de mapa** há também o mapa de **diferença Neossolo − Estado** na
-  mesma pegada (escala divergente fixa por variável).
+  mesma pegada (escala divergente fixa por variável) e o de **mudança temporal**
+  (1960→2024 ou década a década).
 - **Climatologia mensal:** média de cada mês ao longo de 1960–2024.
 - **Tendência:** mínimos quadrados sobre as séries anuais; percentual por década
   relativo à média do período.
