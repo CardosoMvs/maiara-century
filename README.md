@@ -21,7 +21,8 @@ celular), **um gráfico por variável marcada** e, em cada gráfico, a opção d
 quando há mais de uma). Nos modos de comparação, a combinação fica disponível
 com um estado selecionado: a cor indica a variável e o tracejado, a rodada. Os filtros são **variáveis** (siglas), **estados**,
 **comparação** (Só Estado, Comparar Neossolo ou Comparar Estado), **ano**,
-**janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
+**janela de meses** e **visão** (mensal, anual, distribuição, calor, mapas ou
+**comparar mapas** — matriz variáveis × anos).
 Há ainda **somsc em t/ha** (1 t/ha = 100 g/m²), faixa **p5–p95 estimada** na
 distribuição, **download PNG/CSV** por gráfico e **dicionário de variáveis**.
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio

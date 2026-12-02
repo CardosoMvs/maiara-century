@@ -262,6 +262,22 @@
   .map-fig img{width:100%; height:auto; display:block; border-radius:8px; border:1px solid var(--border); background:var(--surface-2)}
   .map-fig figcaption{font-size:11.5px; color:var(--text-secondary); margin-top:4px}
   .map-fig img.map-missing{min-height:140px}
+  .mc-wrap{display:flex; flex-direction:column; gap:12px; margin-top:8px; overflow-x:auto}
+  .mc-row{
+    display:grid; grid-template-columns:180px repeat(var(--n), minmax(150px, 1fr));
+    gap:8px; align-items:start; padding-bottom:10px; border-bottom:1px solid var(--grid);
+  }
+  .mc-row:last-child{border-bottom:0}
+  .mc-var{position:sticky; left:0; background:var(--surface-1); z-index:1; padding:4px 8px 4px 0}
+  .mc-var strong{display:block; font-size:13px; font-weight:650}
+  .mc-var .code{
+    font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+    font-size:11px; color:var(--text-secondary); font-weight:650;
+  }
+  .mc-var small{display:block; color:var(--text-secondary); font-size:10.5px; margin-top:2px}
+  .mc-cell{margin:0}
+  .mc-cell img{width:100%; height:auto; display:block; border:1px solid var(--border); border-radius:8px; background:var(--surface-2)}
+  .mc-cell figcaption{font-size:10.5px; color:var(--text-secondary); margin-top:3px}
   .chart{width:100%}
   .chart-empty{padding:28px 10px; color:var(--text-secondary); font-size:13px; text-align:center}
 
@@ -407,6 +423,7 @@
           <button type="button" data-view="dist">Distribuição</button>
           <button type="button" data-view="heat">Calor</button>
           <button type="button" data-view="maps">Mapas</button>
+          <button type="button" data-view="mapcmp">Comparar mapas</button>
         </div>
       </div>
       <div class="fg fg-heat hidden" id="heatSeriesGroup">
@@ -416,6 +433,16 @@
       <div class="fg fg-band hidden" id="bandGroup">
         <span class="flabel">Faixa</span>
         <label class="chip" title="p5–p95 estimados por média ± 1,645 desvio-padrão"><input type="checkbox" id="band5Cb"> p5–p95 (estim.)</label>
+      </div>
+      <div class="fg fg-mapcmp hidden" id="mapCmpControls">
+        <span class="flabel">Comparar mapas</span>
+        <select id="mcStateSel" aria-label="Estado da comparação"></select>
+        <select id="mcKindSel" aria-label="Classe da comparação">
+          <option value="estado">Estado</option>
+          <option value="neossolo">Neossolo</option>
+          <option value="diff">Δ Neossolo − Estado</option>
+        </select>
+        <div class="mc-years" id="mcYears"></div>
       </div>
       <div class="fg fg-mapkind hidden" id="mapKindGroup">
         <span class="flabel">Tipo de mapa</span>
@@ -547,7 +574,9 @@
           rampa própria. O quadro mostra o estado inteiro (continente, em PE), com o contorno da
           malha municipal do IBGE 2025; a cena é posicionada dentro dele e áreas sem dados ficam
           em branco. Em <strong>Tipo de mapa</strong>, há também o mapa de <strong>diferença
-          Neossolo − Estado</strong> na mesma pegada, com escala divergente fixa por variável.</p>
+          Neossolo − Estado</strong> na mesma pegada, com escala divergente fixa por variável.
+          A visão <strong>Comparar mapas</strong> monta uma matriz com variáveis nas linhas e
+          anos nas colunas (estado e classe à escolha), mantendo a escala fixa por variável.</p>
       </div>
       <div class="method">
         <h3>Comparação pareada: parâmetros do estado × parâmetros do Neossolo</h3>
@@ -635,6 +664,9 @@
     mapYearChoice: null,
     mapKind: "pairs",
     mapDiff: null,
+    mcState: null,
+    mcKind: "estado",
+    mcYears: [1960, 2024],
     monthly: {},
     loading: {},
     filters: null,
@@ -1611,6 +1643,56 @@
       '</div>';
   }
 
+  function mcScaleText(vid, kind){
+    var isTha = vid === "somsc" && somscHa();
+    if (kind === "diff"){
+      var m = mapDiffScale(vid)[1];
+      return isTha
+        ? "Δ " + fmt(-m / 100) + " a " + fmt(m / 100) + " t C ha⁻¹"
+        : "Δ " + fmt(-m) + " a " + fmt(m) + " g C m⁻²";
+    }
+    var sc = mapScale(vid);
+    var lo = isTha ? sc[0] / 100 : sc[0];
+    var hi = isTha ? sc[1] / 100 : sc[1];
+    return fmt(lo) + " a " + fmt(hi) + " " + unitOf(vid);
+  }
+
+  function buildMapCompare(host){
+    var f = state.filters;
+    var years = (state.mcYears || []).slice().sort(function(a, b){ return a - b; });
+    if (!years.length) years = [mapYear()];
+    var st = state.mcState || f.states[0] || "AL";
+    var kind = state.mcKind || "estado";
+    var cls = kind === "diff"
+      ? "diff_neos_" + st.toLowerCase()
+      : kind + "_" + st.toLowerCase();
+    var rows = f.vars.map(function(vid){
+      var v = varMeta(vid);
+      var cells = years.map(function(y){
+        var src = "data/maps/" + slug(vid) + "/" + y + "/" + cls + ".png?v=" + dataVersion();
+        return '<figure class="mc-cell"><img src="' + src + '" alt="' + esc(v.label) + ' ' + y +
+          '" loading="lazy" onerror="this.alt=\'Mapa indisponível\';this.classList.add(\'map-missing\')">' +
+          '<figcaption>' + y + '</figcaption></figure>';
+      }).join("");
+      return '<div class="mc-row" style="--n:' + years.length + '">' +
+        '<div class="mc-var"><strong>' + esc(v.label) + '</strong>' +
+        '<span class="code">' + esc(v.id) + '</span>' +
+        '<small>' + mcScaleText(vid, kind) + '</small></div>' + cells + '</div>';
+    }).join("");
+    var kindLabel = kind === "diff" ? "Δ Neossolo − Estado"
+      : (kind === "neossolo" ? "Neossolo" : "Estado");
+    host.innerHTML = '<article class="dash-card mc-card">' +
+      '<header class="dash-head">' +
+        '<div class="dash-title"><h3>Comparar mapas<span class="title-code">anos × variáveis</span></h3>' +
+        '<p class="dash-sub">' + kindLabel + ' · ' + (STATE_NAMES[st] || st) + ' · ' +
+        years.join(" · ") + '</p></div>' +
+        '<p class="dash-note">Linhas = variáveis; colunas = anos. A escala de cor é fixa por variável entre os anos.</p>' +
+      '</header>' +
+      '<div class="mc-wrap">' + rows + '</div>' +
+      '<p class="table-note">Escalas diferentes entre variáveis (cada uma tem a sua); dentro da linha os anos são comparáveis. Áreas sem dados em branco.</p>' +
+      '</article>';
+  }
+
   function buildPanels(){
     var f = state.filters;
     var host = $("#varPanels");
@@ -1618,6 +1700,10 @@
     host.innerHTML = "";
     if (!f.vars.length){
       host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque ao menos uma variável nos filtros.</div>';
+      return;
+    }
+    if (f.view === "mapcmp"){
+      buildMapCompare(host);
       return;
     }
     if (!active.length){
@@ -1746,6 +1832,7 @@
     sectionReset("dash");
     var host = $("#varPanels");
     var active = activeSeries();
+    if (state.filters.view === "mapcmp"){ buildPanels(); return; }
     if (!state.filters.vars.length || !active.length){
       buildPanels();
       return;
@@ -1835,6 +1922,22 @@
       state.mapKind = e.target.value;
       applyFilters();
     });
+    $("#mcStateSel").addEventListener("change", function(e){
+      state.mcState = e.target.value;
+      applyFilters();
+    });
+    $("#mcKindSel").addEventListener("change", function(e){
+      state.mcKind = e.target.value;
+      applyFilters();
+    });
+    $("#mcYears").addEventListener("change", function(){
+      var ys = [];
+      Array.prototype.forEach.call(this.querySelectorAll("input"), function(cb){
+        if (cb.checked) ys.push(parseInt(cb.value, 10));
+      });
+      state.mcYears = ys.length ? ys : [2024];
+      applyFilters();
+    });
     $("#somscHaCb").addEventListener("change", function(e){
       f.somscHa = e.target.checked;
       applyFilters();
@@ -1864,17 +1967,17 @@
     $$("#stateChips input").forEach(function(cb){ cb.checked = f.states.indexOf(cb.value) !== -1; });
     $$("#modeSeg button").forEach(function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-class") === f.classMode ? "true" : "false");
-      b.disabled = f.view === "maps";
+      b.disabled = f.view === "maps" || f.view === "mapcmp";
     });
     $$("#viewSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-view") === f.view ? "true" : "false"); });
     $("#somscHaCb").checked = !!f.somscHa;
     $("#band5Cb").checked = !!f.band5;
     if ($("#bandGroup")) $("#bandGroup").classList.toggle("hidden", f.view !== "dist");
-    var yearLocked = f.view === "heat" || f.view === "annual" || f.view === "maps";
+    var yearLocked = f.view === "heat" || f.view === "annual" || f.view === "maps" || f.view === "mapcmp";
     $("#yearSel").value = f.view === "maps" ? String(mapYear())
       : (yearLocked ? "all" : (f.year === "all" ? "all" : String(f.year)));
     $("#yearSel").disabled = yearLocked;
-    var monthLocked = f.view === "maps";
+    var monthLocked = f.view === "maps" || f.view === "mapcmp";
     $("#mFrom").value = monthLocked ? "1" : String(f.m0);
     $("#mTo").value = monthLocked ? "12" : String(f.m1);
     $("#mFrom").disabled = monthLocked;
@@ -1886,6 +1989,34 @@
     mapYearGroup.classList.toggle("hidden", !(f.view === "maps" && mapYears.length));
     if ($("#mapKindGroup")) $("#mapKindGroup").classList.toggle("hidden", f.view !== "maps");
     if (f.view === "maps" && $("#mapKindSel")) $("#mapKindSel").value = state.mapKind || "pairs";
+    var mcGroup = $("#mapCmpControls");
+    if (mcGroup){
+      mcGroup.classList.toggle("hidden", f.view !== "mapcmp");
+      if (f.view === "mapcmp"){
+        var sts = f.states.length ? f.states : STATES;
+        if (sts.indexOf(state.mcState) === -1) state.mcState = sts[0];
+        $("#mcStateSel").innerHTML = sts.map(function(sc){
+          return '<option value="' + sc + '">' + (STATE_NAMES[sc] || sc) + ' · ' + sc + '</option>';
+        }).join("");
+        $("#mcStateSel").value = state.mcState;
+        $("#mcKindSel").value = state.mcKind || "estado";
+        var ys = mapYears.length ? mapYears : [2024];
+        var yHost = $("#mcYears");
+        var sig = ys.join(",");
+        if (yHost.dataset.built !== sig){
+          yHost.innerHTML = ys.map(function(y){
+            var on = state.mcYears.indexOf(y) !== -1;
+            return '<label class="vch"><input type="checkbox" value="' + y + '"' +
+              (on ? " checked" : "") + '> ' + y + '</label>';
+          }).join("");
+          yHost.dataset.built = sig;
+        } else {
+          Array.prototype.forEach.call(yHost.querySelectorAll("input"), function(cb){
+            cb.checked = state.mcYears.indexOf(parseInt(cb.value, 10)) !== -1;
+          });
+        }
+      }
+    }
     if (f.view === "maps" && mapYears.length){
       $("#mapYearSel").innerHTML = mapYears.map(function(y){
         return '<option value="' + y + '">' + y + '</option>';
@@ -1904,7 +2035,8 @@
       ? "No mapa de calor todos os anos são exibidos; o filtro de ano fica desativado."
       : (f.view === "annual" ? "Na visão anual, todas as séries de 1960–2024 são exibidas; o filtro de ano fica desativado."
         : (f.view === "maps" ? "Os mapas usam jan–dez (dezembro para resp.1.) e mostram sempre Estado e Neossolo. Escolha o ano em “Ano do mapa”; filtros de ano e meses ficam desativados."
-          : ""));
+          : (f.view === "mapcmp" ? "Comparação de mapas: linhas = variáveis, colunas = anos; escolha estado, classe e anos na barra lateral. A escala é fixa por variável."
+          : "")));
     if (f.classMode === "par" && f.view !== "maps"){
       hint += " Sólido: Neossolo com os parâmetros do estado (leitura da rodada do estado nessa área). Tracejado: Neossolo com parâmetros próprios (rodada separada).";
     }
