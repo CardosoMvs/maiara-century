@@ -22,6 +22,8 @@ quando há mais de uma). Nos modos de comparação, a combinação fica disponí
 com um estado selecionado: a cor indica a variável e o tracejado, a rodada. Os filtros são **variáveis** (siglas), **estados**,
 **comparação** (Só Estado, Comparar Neossolo ou Comparar Estado), **ano**,
 **janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
+Há ainda **somsc em t/ha** (1 t/ha = 100 g/m²), faixa **p5–p95 estimada** na
+distribuição, **download PNG/CSV** por gráfico e **dicionário de variáveis**.
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
 cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
 Neossolo. A seleção fica salva no navegador (localStorage).
@@ -38,7 +40,9 @@ data/resumo.csv            resumo estatístico (120 combinações)
 data/series_anuais.csv     médias anuais (120 séries)
 data/maps/<variavel>/<ano>/<recorte>.png  mapas anuais (1960, 1970, 1980, 1990,
                           2000, 2010, 2020 e 2024)
+data/maps/<variavel>/<ano>/diff_neos_<uf>.png  diferença Neossolo − Estado
 data/maps/meta_years.json anos e escalas de cor fixas por variável
+data/maps/meta_diff.json  escala divergente fixa por variável
 ```
 
 ## Metodologia
@@ -72,6 +76,8 @@ média, desvio, mínimo, máximo e percentis p10/p50/p90.
   malha municipal do IBGE 2025 (`BR_Municipios_2025`), dissolvida por UF, e
   posicionam a cena dentro dele. A cena cobre 52% da área de AL, 91% de PE e 90%
   de SE; branco dentro do contorno = área do estado sem dado.
+  Em **Tipo de mapa** há também o mapa de **diferença Neossolo − Estado** na
+  mesma pegada (escala divergente fixa por variável).
 - **Climatologia mensal:** média de cada mês ao longo de 1960–2024.
 - **Tendência:** mínimos quadrados sobre as séries anuais; percentual por década
   relativo à média do período.

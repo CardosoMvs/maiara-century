@@ -383,6 +383,10 @@
           <button type="button" data-class="par_estado" title="Compara a rodada do estado com o cenário composto (rodada do Neossolo sobreposta na pegada do Neossolo)">Comparar Estado</button>
         </div>
       </div>
+      <div class="fg fg-unit">
+        <span class="flabel">Unidade</span>
+        <label class="chip" title="1 t/ha = 100 g/m²"><input type="checkbox" id="somscHaCb"> somsc em t/ha</label>
+      </div>
       <div class="fg fg-year">
         <span class="flabel">Ano</span>
         <select id="yearSel" aria-label="Ano"></select>
@@ -408,6 +412,17 @@
       <div class="fg fg-heat hidden" id="heatSeriesGroup">
         <span class="flabel">Série no calor</span>
         <select id="heatSeriesSel" aria-label="Série exibida no mapa de calor"></select>
+      </div>
+      <div class="fg fg-band hidden" id="bandGroup">
+        <span class="flabel">Faixa</span>
+        <label class="chip" title="p5–p95 estimados por média ± 1,645 desvio-padrão"><input type="checkbox" id="band5Cb"> p5–p95 (estim.)</label>
+      </div>
+      <div class="fg fg-mapkind hidden" id="mapKindGroup">
+        <span class="flabel">Tipo de mapa</span>
+        <select id="mapKindSel" aria-label="Tipo de mapa">
+          <option value="pairs">Estado + Neossolo</option>
+          <option value="diff">Diferença (Neossolo − Estado)</option>
+        </select>
       </div>
       <div class="fg fg-mapyear hidden" id="mapYearGroup">
         <span class="flabel">Ano do mapa</span>
@@ -512,8 +527,16 @@
         <ul>
           <li><strong>Mensal:</strong> com um ano, mostra os meses escolhidos daquele ano; com “todos”, mostra a climatologia da janela (média de cada mês nos 65 anos).</li>
           <li><strong>Anual:</strong> média dos meses da janela em cada ano; para <em>resp.1.</em>, o valor acumulado no último mês da janela.</li>
-          <li><strong>Distribuição:</strong> média dos p10/p50/p90 espaciais das cenas da janela.</li>
+          <li><strong>Distribuição:</strong> média dos percentis espaciais das cenas da janela; a faixa pode alternar entre p10–p90 (empírica) e p5–p95 (estimada).</li>
           <li><strong>Tendência:</strong> mínimos quadrados nas séries anuais de toda a série histórica; % por década sobre a média.</li>
+        </ul>
+      </div>
+      <div class="method">
+        <h3>Unidades, faixas e exportação</h3>
+        <ul>
+          <li><strong>somsc:</strong> pode ser exibido em <strong>t C ha⁻¹</strong> (1 t/ha = 100 g/m²) em gráficos, tabelas, mapas e downloads.</li>
+          <li><strong>Faixa:</strong> p10–p90 empírica ou <strong>p5–p95 estimada</strong> (média ± 1,645 desvio-padrão) na Distribuição.</li>
+          <li><strong>Download:</strong> cada gráfico tem PNG e CSV; os valores seguem a unidade exibida.</li>
         </ul>
       </div>
       <div class="method">
@@ -523,7 +546,8 @@
           “Ano do mapa”; cada variável tem escala de cor fixa entre os anos (p2–p98 globais) e
           rampa própria. O quadro mostra o estado inteiro (continente, em PE), com o contorno da
           malha municipal do IBGE 2025; a cena é posicionada dentro dele e áreas sem dados ficam
-          em branco.</p>
+          em branco. Em <strong>Tipo de mapa</strong>, há também o mapa de <strong>diferença
+          Neossolo − Estado</strong> na mesma pegada, com escala divergente fixa por variável.</p>
       </div>
       <div class="method">
         <h3>Comparação pareada: parâmetros do estado × parâmetros do Neossolo</h3>
@@ -586,6 +610,7 @@
   var MONTH_LABELS = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
   var MONTH_FULL = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   var MAP_BLUE = ["#cce3fd","#9dc8f7","#6aabf1","#338ced","#257de0","#1b64be","#0e3d7e"];
+  var MAP_DIV = ["#2166ac","#67a9cf","#d1e5f0","#f7f7f7","#fddbc7","#ef8a62","#b2182b"];
   var MAP_RAMPS = {
     "aglivc":  ["#d8f3dc","#b7e4c7","#95d5b2","#74c69d","#52b788","#40916c","#1b4332"],
     "rleavc":  ["#e0f2f1","#b2dfdb","#80cbc4","#4db6ac","#26a69a","#00796b","#004d40"],
@@ -608,6 +633,8 @@
     mapMeta: null,
     mapYears: null,
     mapYearChoice: null,
+    mapKind: "pairs",
+    mapDiff: null,
     monthly: {},
     loading: {},
     filters: null,
@@ -640,6 +667,14 @@
   function clamp(x,a,b){ return Math.max(a, Math.min(b, x)); }
   function slug(vid){ return String(vid).replace(/[^a-zA-Z0-9]/g, "_"); }
   function varMeta(vid){ return state.meta.variables.filter(function(v){ return v.id === vid; })[0]; }
+  function somscHa(){ return !!state.filters.somscHa; }
+  function unitOf(vid){
+    return (vid === "somsc" && somscHa()) ? "t C ha⁻¹" : "g C m⁻²";
+  }
+  function conv(vid, x){
+    if (vid === "somsc" && somscHa() && finite(x)) return x / 100;
+    return x;
+  }
   function dsMeta(dsId){ return state.meta.datasets.filter(function(d){ return d.id === dsId; })[0]; }
   function dataVersion(){
     var m = state.meta || {};
@@ -677,7 +712,9 @@
       m0: 1,
       m1: 12,
       view: "monthly",
-      heatSeries: null
+      heatSeries: null,
+      somscHa: false,
+      band5: false
     };
   }
 
@@ -695,6 +732,8 @@
       if (Number.isInteger(saved.m1) && saved.m1 >= 1 && saved.m1 <= 12) f.m1 = saved.m1;
       if (["monthly","annual","dist","heat"].indexOf(saved.view) !== -1) f.view = saved.view;
       if (typeof saved.heatSeries === "string") f.heatSeries = saved.heatSeries;
+      if (typeof saved.somscHa === "boolean") f.somscHa = saved.somscHa;
+      if (typeof saved.band5 === "boolean") f.band5 = saved.band5;
     }
     if (f.m0 > f.m1){ var t = f.m0; f.m0 = f.m1; f.m1 = t; }
     state.filters = f;
@@ -865,12 +904,13 @@
     });
     return {labels: YEARS, data: data};
   }
-  function spatialStats(obj, kind, m0, m1, year){
+  function spatialStats(obj, kind, m0, m1, year, kLo, kHi){
+    var ka = kLo || "p10", kb = kHi || "p90";
     var p10 = [], p50 = [], p90 = [];
     function add(i){
-      if (finite(obj.p10[i])) p10.push(obj.p10[i]);
+      if (finite(obj[ka][i])) p10.push(obj[ka][i]);
       if (finite(obj.p50[i])) p50.push(obj.p50[i]);
-      if (finite(obj.p90[i])) p90.push(obj.p90[i]);
+      if (finite(obj[kb][i])) p90.push(obj[kb][i]);
     }
     if (year === "all"){
       YEARS.forEach(function(y){
@@ -1018,13 +1058,15 @@
           data.forEach(function(x){ if (finite(x)){ sum += x; n++; } });
           var m = n ? sum / n : 0;
           if (m) data = data.map(function(x){ return finite(x) ? x / m * 100 : null; });
+        } else if (vars.length === 1){
+          data = data.map(function(x){ return conv(v, x); });
         }
         rows.push({v: v, vi: vi, s: s, d: d, data: data});
       });
     });
     var labels = rows.length ? rows[0].d.labels : [];
     var domain = domainOf(rows.map(function(r){ return r.data; }));
-    var unit = norm ? "índice (média = 100)" : "g C m⁻²";
+    var unit = norm ? "índice (média = 100)" : (vars.length === 1 ? unitOf(vars[0]) : "g C m⁻²");
     var isMonthly = f.view === "monthly";
     var dense = window.innerWidth < 700 && labels.length > 6;
     var multi = vars.length > 1;
@@ -1111,7 +1153,7 @@
     var vals = [], cells = [];
     YEARS.forEach(function(y, yi){
       months.forEach(function(mm, xi){
-        var v = data.mean[idx(y, mm)];
+        var v = conv(vid, data.mean[idx(y, mm)]);
         if (!finite(v)) return;
         vals.push(v);
         cells.push({value: [xi, yi, v], y: yi});
@@ -1135,7 +1177,7 @@
         formatter: function(params){
           var x = params.value[0], y = params.value[1], val = params.value[2];
           return "<strong>" + MONTH_FULL[months[x]-1].charAt(0).toUpperCase() + MONTH_FULL[months[x]-1].slice(1) +
-            " de " + YEARS[y] + "</strong><br>" + fmt(val) + " g C m⁻²";
+            " de " + YEARS[y] + "</strong><br>" + fmt(val) + " " + unitOf(vid);
         }
       },
       grid: {left: 58, right: 18, top: 24, bottom: 28},
@@ -1189,17 +1231,21 @@
     var f = state.filters, w = windowMonths(), ey = effectiveYear();
     var kind = varMeta(vid).kind;
     var multi = vars.length > 1;
+    var kLo = f.band5 ? "p5" : "p10";
+    var kHi = f.band5 ? "p95" : "p90";
     var rows = [];
     vars.forEach(function(v, vi){
       active.forEach(function(s){
         var obj = dsObj(v, s.ds);
         if (!obj) return;
-        var sp = spatialStats(obj, kind, w[0], w[1], ey);
+        var sp = spatialStats(obj, kind, w[0], w[1], ey, kLo, kHi);
         if (!(finite(sp.p10) && finite(sp.p50) && finite(sp.p90))) return;
         var p10 = sp.p10, p50 = sp.p50, p90 = sp.p90;
         if (norm){
           var m = distSeriesMean(obj, kind, w[0], w[1], ey);
           if (finite(m) && m !== 0){ p10 = p10 / m * 100; p50 = p50 / m * 100; p90 = p90 / m * 100; }
+        } else if (vars.length === 1){
+          p10 = conv(v, p10); p50 = conv(v, p50); p90 = conv(v, p90);
         }
         var col = varColors ? varColor(vi) : s.color;
         var dash = varColors
@@ -1216,7 +1262,7 @@
     var lo = Math.min.apply(null, rows.map(function(r){ return r.p10; }));
     var hi = Math.max.apply(null, rows.map(function(r){ return r.p90; }));
     var nice = niceRange(lo, hi);
-    var unit = norm ? "índice (média = 100)" : "g C m⁻²";
+    var unit = norm ? "índice (média = 100)" : (vars.length === 1 ? unitOf(vars[0]) : "g C m⁻²");
     var maxLen = rows.reduce(function(m, r){ return Math.max(m, r.label.length); }, 0);
     var left = Math.max(120, Math.min(250, 24 + maxLen * 6.3));
     return {
@@ -1292,8 +1338,8 @@
         var label = multi ? v + " · " + s.label : s.label;
         rows.push("<tr><td><span class=\"mini-line" + dashCls +
           "\" style=\"--c:" + col + "\"></span>" + esc(label) + "</td>" +
-          "<td>" + fmt(st.mean) + "</td><td class=\"opt\">" + fmt(st.min) + "</td><td class=\"opt\">" + fmt(st.max) + "</td>" +
-          "<td>" + fmt(st.p10) + "</td><td>" + fmt(st.p50) + "</td><td>" + fmt(st.p90) + "</td>" +
+          "<td>" + fmt(conv(v, st.mean)) + "</td><td class=\"opt\">" + fmt(conv(v, st.min)) + "</td><td class=\"opt\">" + fmt(conv(v, st.max)) + "</td>" +
+          "<td>" + fmt(conv(v, st.p10)) + "</td><td>" + fmt(conv(v, st.p50)) + "</td><td>" + fmt(conv(v, st.p90)) + "</td>" +
           "<td>" + trendLabel(st.trend) + "</td></tr>");
       });
     });
@@ -1312,7 +1358,7 @@
       var head = months.map(function(mm){ return MONTH_LABELS[mm-1]; });
       var body = YEARS.map(function(y, yi){
         return "<tr><td>" + y + "</td>" + months.map(function(mm){
-          return "<td>" + fmt(data.mean[idx(y, mm)]) + "</td>";
+          return "<td>" + fmt(conv(vid, data.mean[idx(y, mm)])) + "</td>";
         }).join("") + "</tr>";
       }).join("");
       return {head: head, body: body, first: "Ano"};
@@ -1329,7 +1375,7 @@
     });
     var body = labels.map(function(lab, i){
       return "<tr><td>" + esc(lab) + "</td>" + cols.map(function(c){
-        return "<td>" + fmt(c.d.data[i]) + "</td>";
+        return "<td>" + fmt(conv(c.v, c.d.data[i])) + "</td>";
       }).join("") + "</tr>";
     }).join("");
     return {head: head, body: body, first: f.view === "monthly" ? "Mês" : "Ano"};
@@ -1386,13 +1432,16 @@
     }
     if (f.view === "annual") return "Média anual · " + wl + acc;
     if (f.view === "dist") return "Distribuição espacial · " + (effectiveYear() === "all" ? "1960–2024" : effectiveYear()) + " · " + wl;
-    if (f.view === "maps") return "Mapa anual · " + mapYear() + " · jan–dez" +
-      (varMeta(vid).kind === "acumulado" ? " · dezembro" : "") + " · estado × Neossolo";
+    if (f.view === "maps"){
+      if (state.mapKind === "diff") return "Diferença · " + mapYear() + " · jan–dez";
+      return "Mapa anual · " + mapYear() + " · jan–dez" +
+        (varMeta(vid).kind === "acumulado" ? " · dezembro" : "") + " · estado × Neossolo";
+    }
     var s = activeSeries().filter(function(x){ return x.ds === f.heatSeries; })[0];
     return "Mapa de calor · todos os anos · " + wl + (s ? " · " + s.label : "");
   }
 
-  function panelNote(statsMap, active){
+  function panelNote(statsMap, active, vid){
     var best = null, trs = [];
     active.forEach(function(s){
       var st = statsMap[s.ds];
@@ -1401,7 +1450,7 @@
       if (finite(st.trend)) trs.push(st.trend);
     });
     if (!best) return "";
-    var txt = "Maior média: <strong>" + esc(best.label) + "</strong> (" + fmt(best.mean) + " g C m⁻²).";
+    var txt = "Maior média: <strong>" + esc(best.label) + "</strong> (" + fmt(conv(vid, best.mean)) + " " + unitOf(vid) + ").";
     if (trs.length){
       var mn = Math.min.apply(null, trs), mx = Math.max.apply(null, trs);
       txt += " Tendência na janela: de " + trendLabel(mn) + " a " + trendLabel(mx) + " por década.";
@@ -1422,14 +1471,42 @@
     });
     return [isFinite(mn) ? mn : 0, isFinite(mx) ? mx : 1];
   }
+  function mapDiffScale(vid){
+    var m = state.mapDiff && state.mapDiff.max && state.mapDiff.max[vid];
+    return m ? [-m, m] : [-1, 1];
+  }
   function mapScaleLegendHTML(vid){
+    if (state.mapKind === "diff" && state.mapDiff){
+      var d = mapDiffScale(vid);
+      var isThaD = vid === "somsc" && somscHa();
+      var dlo = isThaD ? d[0] / 100 : d[0];
+      var dhi = isThaD ? d[1] / 100 : d[1];
+      return '<div class="grad-legend"><span>' + fmt(dlo) + '</span>' +
+        '<span class="seq-bar" style="background:linear-gradient(90deg,' + MAP_DIV.join(',') + ')"></span>' +
+        '<span>' + fmt(dhi) + '</span><span class="muted">Δ ' + (isThaD ? "t C ha⁻¹" : "g C m⁻²") + '</span></div>';
+    }
     var sc = mapScale(vid);
     var ramp = MAP_RAMPS[vid] || MAP_BLUE;
-    return '<div class="grad-legend"><span>' + fmt(sc[0]) + '</span>' +
+    var isTha = vid === "somsc" && somscHa();
+    var lo = isTha ? sc[0] / 100 : sc[0];
+    var hi = isTha ? sc[1] / 100 : sc[1];
+    return '<div class="grad-legend"><span>' + fmt(lo) + '</span>' +
       '<span class="seq-bar" style="background:linear-gradient(90deg,' + ramp.join(',') + ')"></span>' +
-      '<span>' + fmt(sc[1]) + '</span><span class="muted">g C m⁻²</span></div>';
+      '<span>' + fmt(hi) + '</span><span class="muted">' + unitOf(vid) + '</span></div>';
   }
   function mapStackHTML(vid, active){
+    if (state.mapKind === "diff" && state.mapDiff){
+      var yr = mapYear();
+      return '<div class="map-stack">' + state.filters.states.map(function(sc){
+        var src = "data/maps/" + slug(vid) + "/" + yr + "/diff_neos_" + sc.toLowerCase() +
+          ".png?v=" + dataVersion();
+        return '<div class="map-state"><h4>' + esc(STATE_NAMES[sc]) + ' <span>· ' + sc + '</span></h4>' +
+          '<div class="map-pair single"><figure class="map-fig"><img src="' + src +
+          '" alt="Diferença Neossolo − Estado ' + yr + ' — ' + sc + '" loading="lazy" ' +
+          'onerror="this.alt=\'Mapa indisponível\';this.classList.add(\'map-missing\')">' +
+          '<figcaption>Δ · ' + sc + ' · ' + yr + '</figcaption></figure></div></div>';
+      }).join("") + '</div>';
+    }
     var by = {};
     active.forEach(function(s){ (by[s.state] = by[s.state] || []).push(s); });
     var order = state.filters.states.filter(function(sc){ return by[sc] && by[sc].length; });
@@ -1457,11 +1534,38 @@
       var st = statsMap[s.ds];
       return '<tr><td><span class="mini-line' + (dashedSoil(s.soil) ? " dashed" : "") +
         '" style="--c:' + s.color + '"></span>' + esc(s.label) + '</td>' +
-        '<td>' + fmt(st.mean) + '</td><td>' + fmt(st.p10) + '</td><td>' + fmt(st.p50) + '</td><td>' + fmt(st.p90) + '</td>' +
+        '<td>' + fmt(conv(vid, st.mean)) + '</td><td>' + fmt(conv(vid, st.p10)) + '</td><td>' +
+        fmt(conv(vid, st.p50)) + '</td><td>' + fmt(conv(vid, st.p90)) + '</td>' +
         '<td>' + trendLabel(st.trend) + '</td></tr>';
     }).join("");
     return '<div class="table-wrap"><table aria-label="Valores do mapa anual"><thead><tr>' +
       '<th>Série</th><th>' + year + '</th><th>p10</th><th>p50</th><th>p90</th><th>% / déc</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function mapDiffTableHTML(vid){
+    var year = mapYear(), kind = varMeta(vid).kind;
+    var rows = state.filters.states.map(function(sc){
+      var dn = dsObj(vid, "neossolo_" + sc.toLowerCase());
+      var de = dsObj(vid, "estado_na_area_" + sc.toLowerCase());
+      if (!dn || !de) return "";
+      var annN = annualSeries(dn.mean, kind, 1, 12).data;
+      var annE = annualSeries(de.mean, kind, 1, 12).data;
+      var diff = YEARS.map(function(y, i){
+        return (finite(annN[i]) && finite(annE[i])) ? annN[i] - annE[i] : null;
+      });
+      var iy = YEARS.indexOf(year);
+      var val = iy >= 0 ? diff[iy] : null;
+      var vals = diff.filter(finite);
+      var mean = vals.length ? vals.reduce(function(a, b){ return a + b; }, 0) / vals.length : NaN;
+      var tr = trendPct({labels: YEARS, data: diff});
+      return '<tr><td><span class="mini-line" style="--c:' + stateColor(sc) + '"></span>' +
+        sc + ' · Δ</td><td>' + fmt(conv(vid, val)) + '</td><td>' + fmt(conv(vid, mean)) + '</td><td>' +
+        trendLabel(tr) + '</td></tr>';
+    }).join("");
+    var u = (vid === "somsc" && somscHa()) ? " (t/ha)" : "";
+    return '<div class="table-wrap"><table aria-label="Diferença anual"><thead><tr>' +
+      '<th>Série</th><th>Δ ' + year + u + '</th><th>Δ médio' + u + '</th><th>% / déc (Δ)</th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
@@ -1540,14 +1644,17 @@
         '<header class="dash-head">' +
           '<div class="dash-title"><h3>' + esc(v.label) + '<span class="title-code">' + esc(v.id) + '</span></h3>' +
           '<p class="dash-sub">' + esc(viewDescription(vid)) + ' · ' +
-          (v.kind === "acumulado" ? "g C m⁻² acumulado" : "g C m⁻²") +
+          (v.kind === "acumulado" ? unitOf(vid) + " acumulado" : unitOf(vid)) +
           (f.classMode === "par" && f.view !== "maps" ? " · 2 parametrizações" : "") + '</p></div>' +
-          '<p class="dash-note">' + panelNote(statsMap, active) + '</p>' +
+          '<p class="dash-note">' + panelNote(statsMap, active, vid) + '</p>' +
         '</header>';
       if (f.view === "maps"){
+        var isDiff = state.mapKind === "diff" && state.mapDiff;
         card.innerHTML = head + mapScaleLegendHTML(vid) + mapStackHTML(vid, active) +
-          mapStatsTableHTML(vid, active, statsMap) +
-          '<p class="table-note">Mapa anual de ' + mapYear() + ' (jan–dez; dezembro para resp.1.). ' +
+          (isDiff ? mapDiffTableHTML(vid) : mapStatsTableHTML(vid, active, statsMap)) +
+          '<p class="table-note">' +
+          (isDiff ? 'Δ = rodada do Neossolo (params. próprios) − rodada do estado na mesma pegada; azul = diminui, vermelho = aumenta. ' : '') +
+          'Mapa anual de ' + mapYear() + ' (jan–dez; dezembro para resp.1.). ' +
           'Escala de cor fixa por variável; áreas sem dados aparecem em branco. ' +
           'O quadro mostra o estado inteiro (continente, em PE); o contorno marca ' +
           'o limite estadual (malha IBGE 2025) e branco dentro dele = área do ' +
@@ -1559,19 +1666,26 @@
       var normNote = norm
         ? '<p class="table-note">Gráfico normalizado: cada variável é dividida pela própria média da janela (média = 100).</p>'
         : '';
+      var bandNote = (f.view === "dist" && f.band5)
+        ? '<p class="table-note">Faixa p5–p95 estimada por média ± 1,645 desvio-padrão.</p>'
+        : '';
       var mixBlockedNote = ((f.view === "monthly" || f.view === "annual" || f.view === "dist") && isCmpMode() && f.states.length > 1)
         ? '<p class="table-note">Para combinar variáveis nos modos de comparação, selecione um estado.</p>'
+        : '';
+      var unitNote = (somscHa() && useVars.indexOf("somsc") !== -1)
+        ? " somsc em t C ha⁻¹ (1 t/ha = 100 g/m²)."
         : '';
       card.innerHTML = head +
         (canMix ? cardVarsControl(vid, useVars, norm, varColors, canNorm) : '') +
         mixBlockedNote +
         '<div class="chart dash-chart' + chartClass + '" id="chart-' + sid + '"></div>' +
         (f.view === "heat"
-          ? '<div class="grad-legend"><span id="heatMin-' + sid + '">—</span><span class="seq-bar" id="heatBar-' + sid + '"></span><span id="heatMax-' + sid + '">—</span><span class="muted">g C m⁻²</span></div>'
+          ? '<div class="grad-legend"><span id="heatMin-' + sid + '">—</span><span class="seq-bar" id="heatBar-' + sid + '"></span><span id="heatMax-' + sid + '">—</span><span class="muted">' + unitOf(vid) + '</span></div>'
           : '') +
         statsTableHTML(useVars, active, varColors) +
-        '<p class="table-note">Média/mín/máx dos valores plotados; p10/p50/p90 = média espacial na janela; % / déc = tendência histórica (1960–2024) na janela de meses.</p>' +
+        '<p class="table-note">Média/mín/máx dos valores plotados; p10/p50/p90 = média espacial na janela; % / déc = tendência histórica (1960–2024) na janela de meses.' + unitNote + '</p>' +
         normNote +
+        bandNote +
         '<div class="dl-row">' +
           '<button type="button" class="mini-btn" data-act="png">Baixar gráfico (PNG)</button>' +
           '<button type="button" class="mini-btn" data-act="csv">Baixar dados (CSV)</button>' +
@@ -1717,6 +1831,18 @@
       state.mapYearChoice = parseInt(e.target.value, 10);
       applyFilters();
     });
+    $("#mapKindSel").addEventListener("change", function(e){
+      state.mapKind = e.target.value;
+      applyFilters();
+    });
+    $("#somscHaCb").addEventListener("change", function(e){
+      f.somscHa = e.target.checked;
+      applyFilters();
+    });
+    $("#band5Cb").addEventListener("change", function(e){
+      f.band5 = e.target.checked;
+      applyFilters();
+    });
     $("#varsAll").addEventListener("click", function(){ setAllVars(true); });
     $("#varsNone").addEventListener("click", function(){ setAllVars(false); });
     $("#statesAll").addEventListener("click", function(){ setAllStates(true); });
@@ -1741,6 +1867,9 @@
       b.disabled = f.view === "maps";
     });
     $$("#viewSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-view") === f.view ? "true" : "false"); });
+    $("#somscHaCb").checked = !!f.somscHa;
+    $("#band5Cb").checked = !!f.band5;
+    if ($("#bandGroup")) $("#bandGroup").classList.toggle("hidden", f.view !== "dist");
     var yearLocked = f.view === "heat" || f.view === "annual" || f.view === "maps";
     $("#yearSel").value = f.view === "maps" ? String(mapYear())
       : (yearLocked ? "all" : (f.year === "all" ? "all" : String(f.year)));
@@ -1755,6 +1884,8 @@
     var mapYears = state.mapYears && state.mapYears.years ? state.mapYears.years : [];
     var mapYearGroup = $("#mapYearGroup");
     mapYearGroup.classList.toggle("hidden", !(f.view === "maps" && mapYears.length));
+    if ($("#mapKindGroup")) $("#mapKindGroup").classList.toggle("hidden", f.view !== "maps");
+    if (f.view === "maps" && $("#mapKindSel")) $("#mapKindSel").value = state.mapKind || "pairs";
     if (f.view === "maps" && mapYears.length){
       $("#mapYearSel").innerHTML = mapYears.map(function(y){
         return '<option value="' + y + '">' + y + '</option>';
@@ -1881,7 +2012,7 @@
       lines.push(head.join(";"));
       YEARS.forEach(function(y){
         lines.push([y].concat(months.map(function(mm){
-          return obj ? csvNum(obj.mean[idx(y, mm)]) : "";
+          return obj ? csvNum(conv(vid, obj.mean[idx(y, mm)])) : "";
         })).join(";"));
       });
     } else if (f.view === "dist"){
@@ -1892,11 +2023,14 @@
           var obj = dsObj(v, s.ds);
           if (!obj) return;
           var kind = varMeta(v).kind;
-          var sp = spatialStats(obj, kind, w[0], w[1], ey);
+          var sp = spatialStats(obj, kind, w[0], w[1], ey,
+            f.band5 ? "p5" : "p10", f.band5 ? "p95" : "p90");
           var p10 = sp.p10, p50 = sp.p50, p90 = sp.p90;
           if (norm){
             var mm = distSeriesMean(obj, kind, w[0], w[1], ey);
             if (finite(mm) && mm !== 0){ p10 = p10 / mm * 100; p50 = p50 / mm * 100; p90 = p90 / mm * 100; }
+          } else {
+            p10 = conv(v, p10); p50 = conv(v, p50); p90 = conv(v, p90);
           }
           lines.push([(vars.length > 1 ? v + " · " : "") + s.label,
                       csvNum(p10), csvNum(p50), csvNum(p90)].join(";"));
@@ -1922,6 +2056,7 @@
         lines.push([lab].concat(cols.map(function(c, ci){
           var x = c.d.data[i];
           if (norm && finite(x) && means[ci]) x = x / means[ci] * 100;
+          else if (!norm) x = conv(c.v, x);
           return csvNum(x);
         })).join(";"));
       });
@@ -2006,11 +2141,15 @@
         }).catch(function(){ return null; }),
         fetch("data/maps/meta_years.json?v=" + dataVersion(), {cache: "no-cache"}).then(function(r){
           return r.ok ? r.json() : null;
+        }).catch(function(){ return null; }),
+        fetch("data/maps/meta_diff.json?v=" + dataVersion(), {cache: "no-cache"}).then(function(r){
+          return r.ok ? r.json() : null;
         }).catch(function(){ return null; })
       ]);
     }).then(function(mapRes){
       state.mapMeta = mapRes[0];
       state.mapYears = mapRes[1];
+      state.mapDiff = mapRes[2];
       loadFilters();
       buildControls();
       setupDrawer();
