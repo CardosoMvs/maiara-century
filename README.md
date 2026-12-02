@@ -46,6 +46,11 @@ média, desvio, mínimo, máximo e percentis p10/p50/p90.
   último mês da janela (dezembro para a janela completa).
 - **Mapas anuais:** 2024, com média de jan–dez (dezembro para `resp.1.`) e escala
   de cor fixa por variável, permitindo comparar estado e Neossolo espacialmente.
+  Os mapas mostram o formato inteiro do estado (continente em PE; Fernando de
+  Noronha fica fora) com o contorno da malha municipal do IBGE 2025
+  (`BR_Municipios_2025`), dissolvida por UF, e posicionam a cena dentro dele.
+  A cena cobre 52% da área de AL, 91% de PE e 90% de SE; branco dentro do
+  contorno = área do estado sem dado.
 - **Climatologia mensal:** média de cada mês ao longo de 1960–2024.
 - **Tendência:** mínimos quadrados sobre as séries anuais; percentual por década
   relativo à média do período.

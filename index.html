@@ -1149,7 +1149,10 @@
         card.innerHTML = head + mapScaleLegendHTML(vid) + mapStackHTML(vid, active) +
           mapStatsTableHTML(vid, active, statsMap) +
           '<p class="table-note">Mapa anual de ' + mapYear() + ' (jan–dez; dezembro para resp.1.). ' +
-          'Escala de cor fixa por variável; áreas sem dados aparecem em branco.</p>';
+          'Escala de cor fixa por variável; áreas sem dados aparecem em branco. ' +
+          'O quadro mostra o estado inteiro (continente, em PE); o contorno marca ' +
+          'o limite estadual (malha IBGE 2025) e branco dentro dele = área do ' +
+          'estado sem dado na cena.</p>';
         host.appendChild(card);
         return;
       }
