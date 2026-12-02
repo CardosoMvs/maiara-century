@@ -6,15 +6,17 @@ para Alagoas, Pernambuco e Sergipe, no estado completo e nos recortes de
 
 - Período: **jan/1960 a dez/2024** (65 anos, mensal)
 - Variáveis: **10** (pools de carbono + respiração)
-- Recortes: **6** (3 estados × 2 classes de recorte)
-- Cenas processadas: **46.800** GeoTIFFs
+- Recortes: **6** (3 estados × 2 classes de recorte) + **3 séries pareadas**
+  (rodada do estado restrita à área do Neossolo)
+- Cenas processadas: **46.800** GeoTIFFs (+ **23.400** cenas pareadas estado ×
+  Neossolo, relidas nos mesmos pixels)
 
 A página é estática e foi feita para o GitHub Pages. Os rasters originais
 (≈ 184 GB) não entram no repositório; aqui ficam apenas os agregados e a análise.
 
 A página funciona como um dashboard: filtros de **variáveis** (siglas), **estados**,
-**classe de solo** (estado completo, estado + Neossolo ou só Neossolo), **ano**,
-**janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
+**classe de solo** (estado completo, estado + Neossolo, só Neossolo ou **2 rodadas**),
+**ano**, **janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
 cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
 Neossolo. A seleção fica salva no navegador (localStorage).
@@ -27,8 +29,8 @@ vendor/echarts.min.js      biblioteca de gráficos (Apache ECharts 5.5.1)
 data/meta.json             metadados, séries anuais, climatologia e resumo
 data/mensal/<variavel>.json séries mensais completas (780 pontos por variável e recorte)
 data/csv/<recorte>.csv     série mensal em CSV (10 variáveis por linha)
-data/resumo.csv            resumo estatístico (60 combinações)
-data/series_anuais.csv     médias anuais (60 séries)
+data/resumo.csv            resumo estatístico (90 combinações)
+data/series_anuais.csv     médias anuais (90 séries)
 data/maps/<variavel>/<recorte>.png  mapas anuais de 2024 (estado e Neossolo)
 data/maps/meta.json        ano e escalas de cor dos mapas
 ```
@@ -41,6 +43,10 @@ passo de 2 colunas (≈ 2,5% dos pixels). A amostragem foi validada contra leitu
 integrais, com erro típico abaixo de 1% na média. Sobre a amostra calculam-se
 média, desvio, mínimo, máximo e percentis p10/p50/p90.
 
+- **Comparação pareada (2 rodadas):** para cada cena, os mesmos pixels da pegada
+  do Neossolo são lidos nas duas rodadas. A série “Estado (área do Neossolo)” é a
+  rodada do estado restrita a esses pixels; comparada com a rodada própria do
+  Neossolo, ela isola o efeito dos parâmetros do modelo.
 - **Série anual:** média dos meses da janela em cada ano. Para `resp.1.`, que é
   acumulada dentro do ano (reinicia em janeiro), o valor anual é o acumulado no
   último mês da janela (dezembro para a janela completa).

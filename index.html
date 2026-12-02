@@ -292,6 +292,7 @@
           <button type="button" data-class="estado">Estado</button>
           <button type="button" data-class="both">Estado + Neossolo</button>
           <button type="button" data-class="neossolo">Neossolo</button>
+          <button type="button" data-class="par" title="Compara a rodada do estado com a rodada própria do Neossolo, nos mesmos pixels">2 rodadas</button>
         </div>
       </div>
       <div class="fg fg-year">
@@ -375,9 +376,10 @@
         <ul>
           <li><strong>Variáveis:</strong> cada uma em gráfico próprio; nunca são misturadas.</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
-          <li><strong>Classe:</strong> só estado, estado + Neossolo, ou só Neossolo; o Neossolo é a linha tracejada.</li>
+          <li><strong>Classe:</strong> só estado, estado + Neossolo, só Neossolo, ou <strong>2 rodadas</strong>
+            (rodada do estado × rodada própria do Neossolo nos mesmos pixels; o Neossolo é a linha tracejada).</li>
           <li><strong>Ano:</strong> um ano específico ou todos; <strong>meses:</strong> mês único ou janela.</li>
-          <li><strong>Visão:</strong> mensal, anual, distribuição espacial ou mapa de calor.</li>
+          <li><strong>Visão:</strong> mensal, anual, distribuição espacial, mapa de calor ou mapas.</li>
         </ul>
       </div>
       <div class="method">
@@ -399,9 +401,16 @@
       <div class="method">
         <h3>Mapas anuais</h3>
         <p>A visão <strong>Mapas</strong> mostra 2024: média de jan–dez para os estoques e
-          dezembro para <em>resp.1.</em>. Cada estado tem dois mapas na mesma extensão —
-          estado completo e Neossolo —, com escala de cor única por variável (p2–p98 dos
-          mapas). Áreas sem dados ficam em branco.</p>
+          dezembro para <em>resp.1.</em>. O quadro mostra o estado inteiro (continente, em PE),
+          com o contorno da malha municipal do IBGE 2025; a cena é posicionada dentro dele e
+          áreas sem dados ficam em branco. A escala de cor é única por variável (p2–p98 dos mapas).</p>
+      </div>
+      <div class="method">
+        <h3>Comparação pareada (2 rodadas)</h3>
+        <p>O recorte <strong>Estado (área do Neossolo)</strong> usa a rodada do estado restrita aos
+          mesmos pixels da pegada do Neossolo Litólico. No modo <strong>2 rodadas</strong>, essa série
+          é comparada com a rodada própria do Neossolo (parâmetros específicos), pixel a pixel,
+          isolando o efeito dos parâmetros do modelo.</p>
       </div>
       <div class="method">
         <h3>Estatística por cena</h3>
@@ -522,7 +531,7 @@
       var ids = state.meta.variables.map(function(v){ return v.id; });
       if (Array.isArray(saved.vars)) f.vars = ids.filter(function(id){ return saved.vars.indexOf(id) !== -1; });
       if (Array.isArray(saved.states)) f.states = STATES.filter(function(sc){ return saved.states.indexOf(sc) !== -1; });
-      if (["estado","both","neossolo"].indexOf(saved.classMode) !== -1) f.classMode = saved.classMode;
+      if (["estado","both","neossolo","par"].indexOf(saved.classMode) !== -1) f.classMode = saved.classMode;
       if (saved.year === "all" || (Number.isInteger(saved.year) && saved.year >= Y0 && saved.year <= Y1)) f.year = saved.year;
       if (Number.isInteger(saved.m0) && saved.m0 >= 1 && saved.m0 <= 12) f.m0 = saved.m0;
       if (Number.isInteger(saved.m1) && saved.m1 >= 1 && saved.m1 <= 12) f.m1 = saved.m1;
@@ -560,13 +569,23 @@
 
   function activeSeries(){
     var f = state.filters;
+    // no modo "2 rodadas" a visão de mapas volta aos recortes originais
+    var mode = (f.classMode === "par" && f.view === "maps") ? "both" : f.classMode;
     var out = [];
     f.states.forEach(function(sc){
-      if (f.classMode !== "neossolo"){
-        out.push({ds: "estado_" + sc.toLowerCase(), state: sc, soil: "estado", label: sc + " · Estado", color: stateColor(sc)});
+      var sl = sc.toLowerCase();
+      if (mode === "par"){
+        out.push({ds: "estado_na_area_" + sl, state: sc, soil: "estado_na_area",
+                  label: sc + " · Estado (área)", color: stateColor(sc)});
+        out.push({ds: "neossolo_" + sl, state: sc, soil: "neossolo",
+                  label: sc + " · Neossolo", color: stateColor(sc)});
+        return;
       }
-      if (f.classMode !== "estado"){
-        out.push({ds: "neossolo_" + sc.toLowerCase(), state: sc, soil: "neossolo", label: sc + " · Neossolo", color: stateColor(sc)});
+      if (mode !== "neossolo"){
+        out.push({ds: "estado_" + sl, state: sc, soil: "estado", label: sc + " · Estado", color: stateColor(sc)});
+      }
+      if (mode !== "estado"){
+        out.push({ds: "neossolo_" + sl, state: sc, soil: "neossolo", label: sc + " · Neossolo", color: stateColor(sc)});
       }
     });
     return out;
@@ -1016,15 +1035,19 @@
   function updateKPIs(){
     var f = state.filters;
     var active = activeSeries();
+    var pairMode = f.classMode === "par" && f.view !== "maps";
     var area = 0, hasArea = false;
     active.forEach(function(s){
+      if (pairMode && s.soil !== "estado_na_area") return;
       var d = dsMeta(s.ds);
       if (d && finite(d.valid_km2)){ area += d.valid_km2; hasArea = true; }
     });
     $("#kArea").textContent = hasArea ? nf0.format(area) + " km²" : "—";
-    $("#kAreaSub").textContent = f.classMode === "both"
-      ? "soma dos recortes (podem se sobrepor)"
-      : "área válida dos recortes ativos";
+    $("#kAreaSub").textContent = pairMode
+      ? "área do recorte de Neossolo (mesma nos dois)"
+      : (f.classMode === "both" || f.classMode === "par"
+        ? "soma dos recortes (podem se sobrepor)"
+        : "área válida dos recortes ativos");
     $("#kSeries").textContent = active.length;
     var ey = calcYear(), w = calcWindow();
     $("#kPeriod").textContent = ey === "all" ? "1960–2024" : String(ey);
@@ -1303,7 +1326,9 @@
     $("#filterHint").textContent = f.view === "heat"
       ? "No mapa de calor todos os anos são exibidos; o filtro de ano fica desativado."
       : (f.view === "annual" ? "Na visão anual, todas as séries de 1960–2024 são exibidas; o filtro de ano fica desativado."
-        : (f.view === "maps" ? "Os mapas usam o ano de " + mapYear() + " (jan–dez; dezembro para resp.1.); filtros de ano e meses ficam desativados." : ""));
+        : (f.view === "maps" ? "Os mapas usam o ano de " + mapYear() + " (jan–dez; dezembro para resp.1.); filtros de ano e meses ficam desativados."
+          : "")) + (f.classMode === "par" && f.view === "maps"
+            ? " No modo 2 rodadas, os mapas mostram os recortes originais (Estado e Neossolo)." : "");
     renderLegend();
   }
 
@@ -1332,7 +1357,7 @@
 
   function renderDownloads(){
     var links = [
-      ["data/resumo.csv", "Resumo estatístico", "60 linhas · variáveis × recortes"],
+      ["data/resumo.csv", "Resumo estatístico", "90 linhas · variáveis × recortes"],
       ["data/series_anuais.csv", "Séries anuais", "médias de 1960 a 2024"],
       ["data/meta.json", "Metadados e séries anuais", "JSON da página"]
     ];
@@ -1351,7 +1376,8 @@
         "\" style=\"--c:" + (d.soil === "neossolo" ? stateColor(d.state) : stateColor(d.state)) + "\"></span>" +
         esc(d.label) + "</td>" +
         "<td>" + esc(STATE_NAMES[d.state] || d.state) + "</td>" +
-        "<td>" + (d.soil === "neossolo" ? "Neossolo Litólico" : "Estado completo") + "</td>" +
+        "<td>" + (d.soil === "neossolo" ? "Neossolo Litólico"
+          : (d.soil === "estado_na_area" ? "Estado (área do Neossolo)" : "Estado completo")) + "</td>" +
         "<td>" + (d.valid_km2 !== null ? nf0.format(d.valid_km2) : "—") + "</td>" +
         "<td>" + (d.coverage_pct !== null ? nf1.format(d.coverage_pct) + "%" : "—") + "</td></tr>";
     });
