@@ -219,6 +219,31 @@
   .dash-sub{font-size:12px; color:var(--text-secondary); margin:3px 0 0}
   .dash-note{flex:1 1 300px; font-size:12.5px; color:var(--text-secondary); border-left:2px solid var(--accent); padding:1px 0 1px 10px; margin:2px 0 0}
   .dash-note strong{color:var(--text-primary); font-weight:600}
+  .card-vars{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:2px 0 8px; font-size:11.5px; color:var(--text-secondary)}
+  .cv-label{font-size:10px; text-transform:uppercase; letter-spacing:.1em; font-weight:650}
+  .cv-chip{
+    display:inline-flex; align-items:center; gap:5px; border:1px solid var(--border);
+    border-radius:6px; padding:2px 7px; background:var(--surface-2);
+    font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+    font-weight:650; font-size:11px; color:var(--text-primary);
+  }
+  .cv-line{display:inline-block; width:14px; height:2px; background:var(--text-secondary); border-radius:1px}
+  .cv-line.dashed{background:repeating-linear-gradient(90deg,var(--text-secondary) 0 4px,transparent 4px 7px)}
+  .cv-line.dotted{background:repeating-linear-gradient(90deg,var(--text-secondary) 0 2px,transparent 2px 5px)}
+  .cv-add{
+    border:1px dashed var(--border); background:transparent; color:var(--accent);
+    font:inherit; font-size:11.5px; font-weight:650; border-radius:7px; padding:3px 8px; cursor:pointer;
+  }
+  .cv-add:hover{background:var(--surface-2)}
+  .var-picker{
+    display:flex; flex-wrap:wrap; gap:6px 14px; padding:9px 10px; margin:0 0 9px;
+    border:1px solid var(--border); border-radius:9px; background:var(--surface-2);
+  }
+  .vch{display:inline-flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;
+    font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+  .vch input{accent-color:var(--accent)}
+  .vch.dis{opacity:.45; cursor:not-allowed}
+  .vch.norm{font-family:inherit; font-size:11.5px; color:var(--text-secondary); margin-left:auto}
   .title-code{
     font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
     font-size:11px; font-weight:650; color:var(--text-secondary);
@@ -253,6 +278,7 @@
   .mini-line{display:inline-block; width:13px; height:2px; background:var(--c); margin-right:6px; vertical-align:2px; border-radius:1px}
   @media (max-width: 700px){ th.opt, td.opt{display:none} }
   .mini-line.dashed{background:repeating-linear-gradient(90deg, var(--c) 0 3px, transparent 3px 5px)}
+  .mini-line.dotted{background:repeating-linear-gradient(90deg, var(--c) 0 2px, transparent 2px 5px)}
   .table-note{font-size:11.5px; color:var(--text-secondary); margin:7px 2px 0}
   .vals{margin-top:8px}
   .vals summary{cursor:pointer; font-size:12px; color:var(--text-secondary); padding:2px 0}
@@ -390,7 +416,7 @@
         <div class="eyebrow">Modelo CENTURY · 30 m · 1960–2024</div>
         <h1>Dashboard de carbono — estados e Neossolo Litólico</h1>
         <p class="lede">46.800 cenas mensais em 30 m para <strong>AL, PE e SE</strong>. Escolha o ano, a janela de meses,
-          os estados e a comparação; cada variável em seu próprio gráfico, uma por vez nas abas, sem misturar variáveis.</p>
+          os estados e a comparação; cada variável em seu próprio gráfico, com opção de combinar variáveis no mesmo gráfico.</p>
       </div>
       <button class="filters-btn" id="filtersBtn" type="button">Filtros</button>
     </header>
@@ -399,10 +425,9 @@
     <div class="kpi"><div class="k-label">Recortes ativos</div><div class="k-value" id="kSeries">—</div><div class="k-sub">estados × classes</div></div>
     <div class="kpi"><div class="k-label">Período</div><div class="k-value" id="kPeriod">—</div><div class="k-sub">1960–2024 · mensal</div></div>
     <div class="kpi"><div class="k-label">Janela mensal</div><div class="k-value" id="kWindow">—</div><div class="k-sub" id="kWindowSub">meses selecionados</div></div>
-    <div class="kpi"><div class="k-label">Variáveis</div><div class="k-value" id="kVars">—</div><div class="k-sub">abas de variáveis</div></div>
+    <div class="kpi"><div class="k-label">Variáveis</div><div class="k-value" id="kVars">—</div><div class="k-sub">gráficos separados</div></div>
   </div>
 
-  <div class="var-tabs" id="varTabs" role="tablist" aria-label="Variáveis"></div>
   <div class="dash-stack" id="varPanels"></div>
 
   <section id="dados">
@@ -439,7 +464,9 @@
       <div class="method">
         <h3>Filtros do dashboard</h3>
         <ul>
-          <li><strong>Variáveis:</strong> cada uma em seu próprio gráfico, uma por vez nas abas; nunca são misturadas.</li>
+          <li><strong>Variáveis:</strong> cada uma em seu próprio gráfico; no topo de cada gráfico, o botão
+            “+ variável” abre checkboxes para combinar outras variáveis no mesmo gráfico (com normalização
+            automática pela média quando há mais de uma).</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
           <li><strong>Comparação:</strong> <strong>Só Estado</strong>, <strong>Comparar Neossolo</strong>
             ou <strong>Comparar Estado</strong>. Na visão Mapas a comparação fica desativada
@@ -543,7 +570,9 @@
     monthly: {},
     loading: {},
     filters: null,
-    activeVar: null,
+    cardVars: {},
+    cardNorm: {},
+    openPicker: {},
     charts: {},
     chartSection: {},
     factories: {},
@@ -928,6 +957,72 @@
     };
   }
 
+  function lineOptionVars(vid, vars, active, norm){
+    var p = palette();
+    var f = state.filters;
+    var rows = [];
+    vars.forEach(function(v, vi){
+      active.forEach(function(s){
+        var d = plottedData(v, s);
+        var data = d.data;
+        if (norm){
+          var sum = 0, n = 0;
+          data.forEach(function(x){ if (finite(x)){ sum += x; n++; } });
+          var m = n ? sum / n : 0;
+          if (m) data = data.map(function(x){ return finite(x) ? x / m * 100 : null; });
+        }
+        rows.push({v: v, vi: vi, s: s, d: d, data: data});
+      });
+    });
+    var labels = rows.length ? rows[0].d.labels : [];
+    var domain = domainOf(rows.map(function(r){ return r.data; }));
+    var unit = norm ? "índice (média = 100)" : "g C m⁻²";
+    var isMonthly = f.view === "monthly";
+    var dense = window.innerWidth < 700 && labels.length > 6;
+    var multi = vars.length > 1;
+    return {
+      animationDuration: 500,
+      aria: {enabled: true, decal: {show: false}},
+      grid: {left: 56, right: 22, top: 24, bottom: 34},
+      tooltip: Object.assign(baseTooltip(p), {
+        valueFormatter: function(val){ return (val === null || val === undefined) ? "—" : fmt(val) + " " + unit; }
+      }),
+      xAxis: {
+        type: "category", data: labels, boundaryGap: false,
+        axisLine: {lineStyle: {color: p.axis}}, axisTick: {show: false},
+        axisLabel: {
+          color: p.secondary, fontSize: 11,
+          interval: isMonthly ? (dense ? 1 : 0) : ((window.innerWidth > 900 && window.innerWidth < 1200) ? 19 : 9)
+        },
+        splitLine: {show: false}
+      },
+      yAxis: Object.assign(axisCommon(p), {
+        type: "value", scale: false,
+        min: domain ? domain[0] : null, max: domain ? domain[1] : null, interval: domain ? domain[2] : null,
+        name: unit, nameTextStyle: {color: p.secondary, fontSize: 10, align: "left"}, nameGap: 8,
+        axisLine: {show: false}, axisTick: {show: false},
+        axisLabel: {color: p.secondary, fontSize: 11, formatter: function(v){ return nf0.format(v); }},
+        splitLine: {lineStyle: {color: p.grid}}
+      }),
+      series: rows.map(function(r){
+        return {
+          name: multi ? r.v + " · " + r.s.label : r.s.label,
+          type: "line",
+          data: r.data,
+          showSymbol: labels.length <= 3,
+          symbol: "circle",
+          symbolSize: 8,
+          connectNulls: false,
+          lineStyle: {
+            width: 2, color: r.s.color, cap: "round", join: "round", type: varDash(r.vi)
+          },
+          itemStyle: {color: r.s.color},
+          emphasis: {focus: "series", lineStyle: {width: 2.5}}
+        };
+      })
+    };
+  }
+
   function heatColors(){
     var dark = document.documentElement.getAttribute("data-theme") === "dark" ||
       (!document.documentElement.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -1084,21 +1179,27 @@
   }
 
   /* ---------------- tables ---------------- */
-  function statsTableHTML(vid, active, statsMap){
-    var rows = active.map(function(s){
-      var st = statsMap[s.ds];
-      return "<tr><td><span class=\"mini-line" + (dashedSoil(s.soil) ? " dashed" : "") +
-        "\" style=\"--c:" + s.color + "\"></span>" + esc(s.label) + "</td>" +
-        "<td>" + fmt(st.mean) + "</td><td class=\"opt\">" + fmt(st.min) + "</td><td class=\"opt\">" + fmt(st.max) + "</td>" +
-        "<td>" + fmt(st.p10) + "</td><td>" + fmt(st.p50) + "</td><td>" + fmt(st.p90) + "</td>" +
-        "<td>" + trendLabel(st.trend) + "</td></tr>";
-    }).join("");
+  function statsTableHTML(vars, active){
+    var multi = vars.length > 1;
+    var rows = [];
+    vars.forEach(function(v, vi){
+      active.forEach(function(s){
+        var st = seriesStats(v, s);
+        var dashCls = multi ? " " + varDash(vi) : (dashedSoil(s.soil) ? " dashed" : "");
+        var label = multi ? v + " · " + s.label : s.label;
+        rows.push("<tr><td><span class=\"mini-line" + dashCls +
+          "\" style=\"--c:" + s.color + "\"></span>" + esc(label) + "</td>" +
+          "<td>" + fmt(st.mean) + "</td><td class=\"opt\">" + fmt(st.min) + "</td><td class=\"opt\">" + fmt(st.max) + "</td>" +
+          "<td>" + fmt(st.p10) + "</td><td>" + fmt(st.p50) + "</td><td>" + fmt(st.p90) + "</td>" +
+          "<td>" + trendLabel(st.trend) + "</td></tr>");
+      });
+    });
     return '<div class="table-wrap"><table aria-label="Estatísticas da variável"><thead><tr>' +
       '<th>Série</th><th>Média</th><th class="opt">Mín</th><th class="opt">Máx</th><th>p10</th><th>p50</th><th>p90</th><th>% / déc</th>' +
-      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      '</tr></thead><tbody>' + rows.join("") + '</tbody></table></div>';
   }
 
-  function valuesTableHTML(vid, active){
+  function valuesTableHTML(vid, vars, active){
     var f = state.filters, w = windowMonths();
     if (f.view === "heat"){
       var ds = f.heatSeries;
@@ -1113,12 +1214,19 @@
       }).join("");
       return {head: head, body: body, first: "Ano"};
     }
-    var dsList = active.map(function(s){ return plottedData(vid, s); });
-    var labels = dsList.length ? dsList[0].labels : [];
-    var head = active.map(function(s){ return s.label; });
+    var cols = [];
+    vars.forEach(function(v){
+      active.forEach(function(s){
+        cols.push({v: v, s: s, d: plottedData(v, s)});
+      });
+    });
+    var labels = cols.length ? cols[0].d.labels : [];
+    var head = cols.map(function(c){
+      return (vars.length > 1 ? c.v + " · " : "") + c.s.label;
+    });
     var body = labels.map(function(lab, i){
-      return "<tr><td>" + esc(lab) + "</td>" + dsList.map(function(d){
-        return "<td>" + fmt(d.data[i]) + "</td>";
+      return "<tr><td>" + esc(lab) + "</td>" + cols.map(function(c){
+        return "<td>" + fmt(c.d.data[i]) + "</td>";
       }).join("") + "</tr>";
     }).join("");
     return {head: head, body: body, first: f.view === "monthly" ? "Mês" : "Ano"};
@@ -1248,37 +1356,43 @@
       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
-  function currentVar(){
-    var vars = state.filters.vars;
-    if (!vars.length) return null;
-    if (vars.indexOf(state.activeVar) === -1) state.activeVar = vars[0];
-    return state.activeVar;
+  function varIds(){ return state.meta.variables.map(function(v){ return v.id; }); }
+  function cardVars(base){
+    var valid = varIds();
+    var list = (state.cardVars[base] || [base]).filter(function(v){ return valid.indexOf(v) !== -1; });
+    if (list.indexOf(base) === -1) list.unshift(base);
+    if (list.length > 3) list = list.slice(0, 3);
+    state.cardVars[base] = list;
+    return list;
   }
-
-  function renderVarTabs(){
-    var host = $("#varTabs");
-    var f = state.filters;
-    if (!host) return;
-    var cur = currentVar();
-    host.innerHTML = f.vars.map(function(vid){
-      var v = varMeta(vid);
-      return '<button type="button" class="vtab" data-var="' + esc(vid) + '" aria-pressed="' +
-        (vid === cur ? "true" : "false") + '" title="' + esc(v.desc) + '">' +
-        '<span class="code">' + esc(v.id) + '</span><span class="name">' + esc(v.label) + '</span></button>';
+  function varDash(i){
+    return i === 0 ? "solid" : (i === 1 ? "dashed" : "dotted");
+  }
+  function cardVarsControl(base, vars, norm){
+    var chips = vars.map(function(vid, i){
+      return '<span class="cv-chip"><span class="cv-line ' + varDash(i) + '"></span>' + esc(vid) + '</span>';
     }).join("");
-    Array.prototype.forEach.call(host.querySelectorAll(".vtab"), function(btn){
-      btn.addEventListener("click", function(){
-        state.activeVar = btn.getAttribute("data-var");
-        renderDashboard();
-      });
-    });
+    var boxes = varIds().map(function(vid){
+      var on = vars.indexOf(vid) !== -1;
+      var dis = vid !== base && !on && vars.length >= 3;
+      return '<label class="vch' + (dis ? " dis" : "") + '"><input type="checkbox" value="' + esc(vid) + '"' +
+        (on ? " checked" : "") + (vid === base ? " disabled" : "") + (dis ? " disabled" : "") + '> ' + esc(vid) + '</label>';
+    }).join("");
+    return '<div class="card-vars">' +
+        '<span class="cv-label">Variáveis no gráfico</span>' + chips +
+        '<button type="button" class="cv-add" data-base="' + esc(base) + '">+ variável</button>' +
+      '</div>' +
+      '<div class="var-picker' + (state.openPicker[base] ? "" : " hidden") + '" data-picker="' + esc(base) + '">' +
+        boxes +
+        '<label class="vch norm"><input type="checkbox" class="cv-norm"' +
+          (norm ? " checked" : "") + '> Normalizar (média = 100)</label>' +
+      '</div>';
   }
 
   function buildPanels(){
     var f = state.filters;
     var host = $("#varPanels");
     var active = activeSeries();
-    renderVarTabs();
     host.innerHTML = "";
     if (!f.vars.length){
       host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque ao menos uma variável nos filtros.</div>';
@@ -1288,7 +1402,12 @@
       host.innerHTML = '<div class="empty">Nenhum estado ou classe selecionado. Ajuste os filtros.</div>';
       return;
     }
-    var vid = currentVar();
+    f.vars.forEach(function(base){
+      var vid = base;
+      var canMix = (f.view === "monthly" || f.view === "annual") && f.classMode === "estado";
+      var useVars = canMix ? cardVars(vid) : [vid];
+      var norm = canMix && useVars.length > 1 &&
+        (state.cardNorm[vid] === undefined ? true : !!state.cardNorm[vid]);
       var v = varMeta(vid);
       var sid = slug(vid);
       var statsMap = {};
@@ -1315,26 +1434,63 @@
         return;
       }
       var chartClass = f.view === "heat" ? " heat" : (f.view === "dist" ? " dist" : "");
+      var normNote = norm
+        ? '<p class="table-note">Gráfico normalizado: cada variável é dividida pela própria média da janela (média = 100).</p>'
+        : '';
       card.innerHTML = head +
+        (canMix ? cardVarsControl(vid, useVars, norm) : '') +
         '<div class="chart dash-chart' + chartClass + '" id="chart-' + sid + '"></div>' +
         (f.view === "heat"
           ? '<div class="grad-legend"><span id="heatMin-' + sid + '">—</span><span class="seq-bar" id="heatBar-' + sid + '"></span><span id="heatMax-' + sid + '">—</span><span class="muted">g C m⁻²</span></div>'
           : '') +
-        statsTableHTML(vid, active, statsMap) +
+        statsTableHTML(useVars, active) +
         '<p class="table-note">Média/mín/máx dos valores plotados; p10/p50/p90 = média espacial na janela; % / déc = tendência histórica (1960–2024) na janela de meses.</p>' +
+        normNote +
         (f.view === "dist" ? '' : '<details class="vals"><summary>Valores plotados</summary><div class="vals-body"></div></details>');
       host.appendChild(card);
       var el = document.getElementById("chart-" + sid);
-      initChart("dash", el, function(){ return f.view === "heat" ? heatOption(vid) : (f.view === "dist" ? distOption(vid, active) : lineOption(vid, active)); });
+      initChart("dash", el, function(){
+        if (f.view === "heat") return heatOption(vid);
+        if (f.view === "dist") return distOption(vid, active);
+        return lineOptionVars(vid, useVars, active, norm);
+      });
+      var addBtn = card.querySelector(".cv-add");
+      if (addBtn){
+        addBtn.addEventListener("click", function(){
+          state.openPicker[vid] = !state.openPicker[vid];
+          var pk = card.querySelector(".var-picker");
+          if (pk) pk.classList.toggle("hidden", !state.openPicker[vid]);
+        });
+      }
+      var picker = card.querySelector(".var-picker");
+      if (picker){
+        picker.addEventListener("change", function(e){
+          var t = e.target;
+          if (t.classList.contains("cv-norm")){
+            state.cardNorm[vid] = t.checked;
+          } else if (t.type === "checkbox"){
+            var sel = [];
+            Array.prototype.forEach.call(picker.querySelectorAll("input[type=checkbox]"), function(cb){
+              if (cb.classList.contains("cv-norm")) return;
+              if (cb.checked && !cb.disabled) sel.push(cb.value);
+            });
+            if (sel.indexOf(vid) === -1) sel.unshift(vid);
+            state.cardVars[vid] = sel.slice(0, 3);
+            state.openPicker[vid] = true;
+          }
+          renderDashboard();
+        });
+      }
       var details = card.querySelector(".vals");
       if (details){
         wireDetails(details, function(){
-          var t = valuesTableHTML(vid, active);
+          var t = valuesTableHTML(vid, useVars, active);
           return '<div class="table-wrap"><table><thead><tr><th>' + t.first + '</th>' +
             t.head.map(function(h){ return "<th>" + esc(h) + "</th>"; }).join("") +
             '</tr></thead><tbody>' + t.body + '</tbody></table></div>';
         });
       }
+    });
   }
 
   function renderDashboard(){
@@ -1347,7 +1503,12 @@
       return;
     }
     host.innerHTML = '<div class="empty">Carregando séries mensais…</div>';
-    Promise.all(state.filters.vars.map(loadMonthly)).then(function(){
+    var need = {};
+    state.filters.vars.forEach(function(v){ need[v] = 1; });
+    state.filters.vars.forEach(function(base){
+      cardVars(base).forEach(function(v){ need[v] = 1; });
+    });
+    Promise.all(Object.keys(need).map(loadMonthly)).then(function(){
       if (token !== state.renderToken) return;
       buildPanels();
     }).catch(function(err){
