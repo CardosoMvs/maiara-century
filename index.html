@@ -465,7 +465,7 @@
         <h3>Filtros do dashboard</h3>
         <ul>
           <li><strong>Variáveis:</strong> cada uma em seu próprio gráfico; no topo de cada gráfico, o botão
-            “+ variável” abre checkboxes para combinar outras variáveis no mesmo gráfico (com normalização
+            “Adicionar variável” abre checkboxes para combinar outras variáveis no mesmo gráfico (com normalização
             automática pela média quando há mais de uma).</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
           <li><strong>Comparação:</strong> <strong>Só Estado</strong>, <strong>Comparar Neossolo</strong>
@@ -1380,7 +1380,7 @@
     }).join("");
     return '<div class="card-vars">' +
         '<span class="cv-label">Variáveis no gráfico</span>' + chips +
-        '<button type="button" class="cv-add" data-base="' + esc(base) + '">+ variável</button>' +
+        '<button type="button" class="cv-add" data-base="' + esc(base) + '">Adicionar variável</button>' +
       '</div>' +
       '<div class="var-picker' + (state.openPicker[base] ? "" : " hidden") + '" data-picker="' + esc(base) + '">' +
         boxes +
