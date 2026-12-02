@@ -15,9 +15,11 @@ para Alagoas, Pernambuco e Sergipe, no estado completo e nos recortes de
 A página é estática e foi feita para o GitHub Pages. Os rasters originais
 (≈ 184 GB) não entram no repositório; aqui ficam apenas os agregados e a análise.
 
-A página funciona como um dashboard: filtros de **variáveis** (siglas), **estados**,
-**comparação** (**Só Estado**, **Comparar Neossolo** ou **Comparar Estado**),
-**ano**, **janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
+A página funciona como um dashboard: filtros numa **barra lateral** (gaveta no
+celular), **abas de variáveis** e **um gráfico grande por vez**, com filtros de
+**variáveis** (siglas), **estados**, **comparação** (Só Estado, Comparar
+Neossolo ou Comparar Estado), **ano**, **janela de meses** e **visão** (mensal,
+anual, distribuição, calor ou mapas).
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
 cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
 Neossolo. A seleção fica salva no navegador (localStorage).

@@ -154,6 +154,55 @@
   .leg-line.dashed{background:repeating-linear-gradient(90deg, var(--c, var(--text-secondary)) 0 4px, transparent 4px 7px)}
   .filter-hint{font-size:11px; color:var(--text-secondary); margin-top:3px}
 
+  /* shell: barra lateral + area principal */
+  .shell{display:grid; grid-template-columns:296px minmax(0,1fr); gap:26px; max-width:1480px; margin:0 auto; padding:20px 24px 60px}
+  .sidebar{
+    position:sticky; top:70px; align-self:start; max-height:calc(100vh - 88px); overflow:auto;
+    background:var(--surface-1); border:1px solid var(--border); border-radius:14px;
+    box-shadow:var(--shadow); padding:14px 14px 12px; z-index:20;
+  }
+  .sidebar-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:11px}
+  .sidebar-title{font-size:13px; font-weight:650; letter-spacing:-.01em}
+  #filtersClose{display:none}
+  .sidebar .filter-grid{display:flex; flex-direction:column; gap:13px; align-items:stretch}
+  .sidebar .fg{width:100%}
+  .sidebar .seg{display:flex; width:100%}
+  .sidebar #modeSeg, .sidebar #viewSeg{flex-direction:column}
+  .sidebar #modeSeg button, .sidebar #viewSeg button{
+    flex:1 1 auto; text-align:left; border-right:0; border-bottom:1px solid var(--border); padding:7px 10px;
+  }
+  .sidebar #modeSeg button:last-child, .sidebar #viewSeg button:last-child{border-bottom:0}
+  .sidebar .filter-legend{margin-top:10px}
+  .sidebar .filter-hint{margin-top:4px}
+  .drawer-done{
+    display:none; width:100%; margin-top:12px; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--text-primary); font:inherit; font-size:13px;
+    font-weight:650; border-radius:9px; padding:9px; cursor:pointer;
+  }
+  .backdrop{position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:30; display:none}
+  .backdrop.open{display:block}
+  body.drawer-open{overflow:hidden}
+  .main{min-width:0}
+  .page-head{display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 18px; padding-top:2px}
+  .page-head .titles{flex:1 1 540px; min-width:260px}
+  .page-head h1{font-size:clamp(22px,2.5vw,30px); margin:0 0 6px}
+  .page-head .lede{font-size:13.5px; max-width:880px}
+  .filters-btn{
+    display:none; border:1px solid var(--border); background:var(--surface-1); color:var(--text-primary);
+    font:inherit; font-size:13px; font-weight:600; border-radius:9px; padding:8px 14px; cursor:pointer;
+  }
+  .var-tabs{display:flex; flex-wrap:wrap; gap:7px; margin:16px 0 0}
+  .vtab{
+    display:inline-flex; align-items:baseline; gap:7px; border:1px solid var(--border);
+    background:var(--surface-1); color:var(--text-secondary); border-radius:9px;
+    padding:6px 10px; cursor:pointer; font:inherit; font-size:12.5px;
+  }
+  .vtab:hover{background:var(--surface-2)}
+  .vtab .code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-weight:650; font-size:11.5px}
+  .vtab .name{font-size:11.5px}
+  .vtab[aria-pressed="true"]{background:var(--chip); border-color:color-mix(in srgb,var(--accent) 35%,var(--border)); color:var(--text-primary)}
+  .vtab[aria-pressed="true"] .code{color:var(--text-primary)}
+
   /* kpis */
   .kpi-grid{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:16px 0 0}
   .kpi{background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:10px 13px; box-shadow:var(--shadow)}
@@ -176,9 +225,9 @@
     background:var(--surface-2); border:1px solid var(--border); border-radius:5px;
     padding:1px 5px; margin-left:7px; vertical-align:1px; letter-spacing:0;
   }
-  .dash-chart{width:100%; height:356px}
-  .dash-chart.heat{height:430px}
-  .dash-chart.dist{height:320px}
+  .dash-chart{width:100%; height:440px}
+  .dash-chart.heat{height:540px}
+  .dash-chart.dist{height:420px}
   .map-stack{display:flex; flex-direction:column; gap:12px; margin-top:6px}
   .map-state h4{font-size:13px; margin:4px 0 6px; font-weight:650}
   .map-state h4 span{color:var(--text-secondary); font-weight:500}
@@ -234,13 +283,22 @@
 
   @media (max-width: 900px){
     html{scroll-padding-top:80px}
-    .filterbar{margin-top:10px}
+    .shell{grid-template-columns:1fr; gap:0; padding:12px 16px 48px}
+    .sidebar{
+      position:fixed; top:54px; left:0; height:calc(100dvh - 54px); max-height:none; width:min(330px,88vw);
+      border-radius:0 14px 14px 0; transform:translateX(-105%);
+      transition:transform .22s ease; overflow:auto; z-index:40;
+    }
+    .sidebar.open{transform:none}
+    #filtersClose{display:inline}
+    .filters-btn{display:inline-flex}
+    .drawer-done{display:block}
     .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .nav{display:none}
-    .dash-chart{height:292px}
-    .dash-chart.heat{height:380px}
-    .dash-chart.dist{height:300px}
-    .fg-vars{flex:1 1 100%}
+    .dash-chart{height:300px}
+    .dash-chart.heat{height:400px}
+    .dash-chart.dist{height:310px}
+    .var-tabs{margin-top:12px}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -263,15 +321,13 @@
   </div>
 </div>
 
-<header class="hero wrap">
-  <div class="eyebrow">Modelo CENTURY · 30 m · 1960–2024</div>
-  <h1>Dashboard de carbono — estados e Neossolo Litólico</h1>
-  <p class="lede">46.800 cenas mensais em 30 m para <strong>AL, PE e SE</strong>. Escolha o ano, a janela de meses,
-    os estados e a comparação; cada variável aparece em seu próprio gráfico, sem misturar variáveis.</p>
-</header>
-
-<section class="filterbar" id="filtros">
-  <div class="wrap">
+<div class="shell">
+  <aside class="sidebar" id="filtros" aria-label="Filtros">
+    <div class="sidebar-head">
+      <span class="sidebar-title">Filtros</span>
+      <button class="linkbtn" id="filtersClose" type="button">fechar</button>
+    </div>
+    <div class="filter-body">
     <div class="filter-grid">
       <div class="fg fg-vars">
         <span class="flabel">Variáveis
@@ -324,21 +380,30 @@
     </div>
     <div class="filter-legend" id="filterLegend" aria-label="Legenda das séries"></div>
     <div class="filter-hint" id="filterHint"></div>
-  </div>
-</section>
-
-<main class="wrap">
-  <div class="kpi-grid" id="kpis">
+    <button class="drawer-done" id="filtersDone" type="button">Ver dashboard</button>
+    </div>
+  </aside>
+  <div class="backdrop" id="drawerBackdrop"></div>
+  <main class="main" id="dashboard">
+    <header class="page-head">
+      <div class="titles">
+        <div class="eyebrow">Modelo CENTURY · 30 m · 1960–2024</div>
+        <h1>Dashboard de carbono — estados e Neossolo Litólico</h1>
+        <p class="lede">46.800 cenas mensais em 30 m para <strong>AL, PE e SE</strong>. Escolha o ano, a janela de meses,
+          os estados e a comparação; cada variável em seu próprio gráfico, uma por vez nas abas, sem misturar variáveis.</p>
+      </div>
+      <button class="filters-btn" id="filtersBtn" type="button">Filtros</button>
+    </header>
+    <div class="kpi-grid" id="kpis">
     <div class="kpi"><div class="k-label">Área dos recortes</div><div class="k-value" id="kArea">—</div><div class="k-sub" id="kAreaSub">—</div></div>
     <div class="kpi"><div class="k-label">Recortes ativos</div><div class="k-value" id="kSeries">—</div><div class="k-sub">estados × classes</div></div>
     <div class="kpi"><div class="k-label">Período</div><div class="k-value" id="kPeriod">—</div><div class="k-sub">1960–2024 · mensal</div></div>
     <div class="kpi"><div class="k-label">Janela mensal</div><div class="k-value" id="kWindow">—</div><div class="k-sub" id="kWindowSub">meses selecionados</div></div>
-    <div class="kpi"><div class="k-label">Variáveis</div><div class="k-value" id="kVars">—</div><div class="k-sub">gráficos separados</div></div>
+    <div class="kpi"><div class="k-label">Variáveis</div><div class="k-value" id="kVars">—</div><div class="k-sub">abas de variáveis</div></div>
   </div>
 
-  <section id="dashboard" style="padding-top:18px">
-    <div class="dash-stack" id="varPanels"></div>
-  </section>
+  <div class="var-tabs" id="varTabs" role="tablist" aria-label="Variáveis"></div>
+  <div class="dash-stack" id="varPanels"></div>
 
   <section id="dados">
     <div class="section-head">
@@ -374,7 +439,7 @@
       <div class="method">
         <h3>Filtros do dashboard</h3>
         <ul>
-          <li><strong>Variáveis:</strong> cada uma em gráfico próprio; nunca são misturadas.</li>
+          <li><strong>Variáveis:</strong> cada uma em seu próprio gráfico, uma por vez nas abas; nunca são misturadas.</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
           <li><strong>Comparação:</strong> <strong>Só Estado</strong>, <strong>Comparar Neossolo</strong>
             ou <strong>Comparar Estado</strong>. Na visão Mapas a comparação fica desativada
@@ -447,6 +512,7 @@
     </div>
   </section>
 </main>
+</div>
 
 <footer>
   <div class="wrap">
@@ -477,6 +543,7 @@
     monthly: {},
     loading: {},
     filters: null,
+    activeVar: null,
     charts: {},
     chartSection: {},
     factories: {},
@@ -1181,10 +1248,37 @@
       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
+  function currentVar(){
+    var vars = state.filters.vars;
+    if (!vars.length) return null;
+    if (vars.indexOf(state.activeVar) === -1) state.activeVar = vars[0];
+    return state.activeVar;
+  }
+
+  function renderVarTabs(){
+    var host = $("#varTabs");
+    var f = state.filters;
+    if (!host) return;
+    var cur = currentVar();
+    host.innerHTML = f.vars.map(function(vid){
+      var v = varMeta(vid);
+      return '<button type="button" class="vtab" data-var="' + esc(vid) + '" aria-pressed="' +
+        (vid === cur ? "true" : "false") + '" title="' + esc(v.desc) + '">' +
+        '<span class="code">' + esc(v.id) + '</span><span class="name">' + esc(v.label) + '</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(host.querySelectorAll(".vtab"), function(btn){
+      btn.addEventListener("click", function(){
+        state.activeVar = btn.getAttribute("data-var");
+        renderDashboard();
+      });
+    });
+  }
+
   function buildPanels(){
     var f = state.filters;
     var host = $("#varPanels");
     var active = activeSeries();
+    renderVarTabs();
     host.innerHTML = "";
     if (!f.vars.length){
       host.innerHTML = '<div class="empty">Nenhuma variável selecionada. Marque ao menos uma variável nos filtros.</div>';
@@ -1194,7 +1288,7 @@
       host.innerHTML = '<div class="empty">Nenhum estado ou classe selecionado. Ajuste os filtros.</div>';
       return;
     }
-    f.vars.forEach(function(vid){
+    var vid = currentVar();
       var v = varMeta(vid);
       var sid = slug(vid);
       var statsMap = {};
@@ -1241,7 +1335,6 @@
             '</tr></thead><tbody>' + t.body + '</tbody></table></div>';
         });
       }
-    });
   }
 
   function renderDashboard(){
@@ -1471,6 +1564,29 @@
     return function(){ clearTimeout(t); t = setTimeout(fn, ms); };
   }
 
+  function isMobileFilters(){ return window.matchMedia("(max-width: 900px)").matches; }
+  function setDrawer(open){
+    var sb = $("#filtros"), bd = $("#drawerBackdrop");
+    var show = open && isMobileFilters();
+    if (sb) sb.classList.toggle("open", show);
+    if (bd) bd.classList.toggle("open", show);
+    document.body.classList.toggle("drawer-open", show);
+  }
+  function setupDrawer(){
+    if ($("#filtersBtn")) $("#filtersBtn").addEventListener("click", function(){ setDrawer(true); });
+    if ($("#filtersClose")) $("#filtersClose").addEventListener("click", function(){ setDrawer(false); });
+    if ($("#filtersDone")) $("#filtersDone").addEventListener("click", function(){ setDrawer(false); });
+    if ($("#drawerBackdrop")) $("#drawerBackdrop").addEventListener("click", function(){ setDrawer(false); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape") setDrawer(false); });
+    var navFilter = document.querySelector('.nav a[href="#filtros"]');
+    if (navFilter){
+      navFilter.addEventListener("click", function(e){
+        if (isMobileFilters()){ e.preventDefault(); setDrawer(true); }
+      });
+    }
+    window.addEventListener("resize", function(){ if (!isMobileFilters()) setDrawer(false); });
+  }
+
   /* ---------------- init ---------------- */
   function init(){
     initTheme();
@@ -1489,6 +1605,7 @@
       state.mapMeta = mapMeta;
       loadFilters();
       buildControls();
+      setupDrawer();
       syncControls();
       updateKPIs();
       renderDownloads();
