@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CENTURY 30 m — Dashboard de carbono</title>
-<meta name="description" content="Dashboard das saídas mensais do modelo CENTURY em 30 m (1960–2024) para AL, PE e SE, com filtros de ano, meses, estados e classe de solo (estado e Neossolo Litólico).">
+<meta name="description" content="Dashboard das saídas mensais do modelo CENTURY em 30 m (1960–2024) para AL, PE e SE, com filtros de ano, meses, estados e comparação (Só Estado, Comparar Neossolo, Comparar Estado).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -128,7 +128,7 @@
   .chip input{accent-color:var(--accent); width:13px; height:13px; margin:0; cursor:pointer}
   .chip .code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-weight:650; font-size:12px}
   .chip .dot{width:8px; height:8px; border-radius:50%; background:var(--c)}
-  #classSel{min-width:220px; max-width:100%}
+  .seg button:disabled{opacity:.45; cursor:not-allowed}
   select{
     font:inherit; font-size:12.5px; color:var(--text-primary); background:var(--surface-1);
     border:1px solid var(--border); border-radius:8px; padding:5px 26px 5px 8px; cursor:pointer;
@@ -267,7 +267,7 @@
   <div class="eyebrow">Modelo CENTURY · 30 m · 1960–2024</div>
   <h1>Dashboard de carbono — estados e Neossolo Litólico</h1>
   <p class="lede">46.800 cenas mensais em 30 m para <strong>AL, PE e SE</strong>. Escolha o ano, a janela de meses,
-    os estados e a classe de solo; cada variável aparece em seu próprio gráfico, sem misturar variáveis.</p>
+    os estados e a comparação; cada variável aparece em seu próprio gráfico, sem misturar variáveis.</p>
 </header>
 
 <section class="filterbar" id="filtros">
@@ -288,12 +288,12 @@
         <div class="chips" id="stateChips"></div>
       </div>
       <div class="fg fg-class">
-        <span class="flabel">Classe de solo</span>
-        <select id="classSel" aria-label="Classe de solo">
-          <option value="estado">Estado</option>
-          <option value="par">Comparação Neossolo (params.)</option>
-          <option value="par_estado">Comparação Estado (params.)</option>
-        </select>
+        <span class="flabel">Comparação</span>
+        <div class="seg" id="modeSeg" role="group" aria-label="Comparação">
+          <button type="button" data-class="estado" title="Mostra apenas a rodada do estado">Só Estado</button>
+          <button type="button" data-class="par" title="Compara o Neossolo com parâmetros do estado × o Neossolo com parâmetros próprios, nos mesmos pixels">Comparar Neossolo</button>
+          <button type="button" data-class="par_estado" title="Compara a rodada do estado com o cenário composto (rodada do Neossolo sobreposta na pegada do Neossolo)">Comparar Estado</button>
+        </div>
       </div>
       <div class="fg fg-year">
         <span class="flabel">Ano</span>
@@ -376,8 +376,8 @@
         <ul>
           <li><strong>Variáveis:</strong> cada uma em gráfico próprio; nunca são misturadas.</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
-          <li><strong>Classe:</strong> <strong>Estado</strong>, <strong>Comparação Neossolo (params.)</strong>
-            ou <strong>Comparação Estado (params.)</strong>. Na visão Mapas a classe fica desativada
+          <li><strong>Comparação:</strong> <strong>Só Estado</strong>, <strong>Comparar Neossolo</strong>
+            ou <strong>Comparar Estado</strong>. Na visão Mapas a comparação fica desativada
             e são sempre exibidos Estado e Neossolo.</li>
           <li><strong>Ano:</strong> um ano específico ou todos; <strong>meses:</strong> mês único ou janela.</li>
           <li><strong>Visão:</strong> mensal, anual, distribuição espacial, mapa de calor ou mapas.</li>
@@ -1301,9 +1301,8 @@
       });
       applyFilters();
     });
-    $("#classSel").addEventListener("change", function(e){
-      f.classMode = e.target.value;
-      applyFilters();
+    $$("#modeSeg button").forEach(function(btn){
+      btn.addEventListener("click", function(){ f.classMode = btn.getAttribute("data-class"); applyFilters(); });
     });
     $$("#viewSeg button").forEach(function(btn){
       btn.addEventListener("click", function(){ f.view = btn.getAttribute("data-view"); applyFilters(); });
@@ -1345,8 +1344,10 @@
     var f = state.filters;
     $$("#varChips input").forEach(function(cb){ cb.checked = f.vars.indexOf(cb.value) !== -1; });
     $$("#stateChips input").forEach(function(cb){ cb.checked = f.states.indexOf(cb.value) !== -1; });
-    $("#classSel").value = f.classMode;
-    $("#classSel").disabled = f.view === "maps";
+    $$("#modeSeg button").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-class") === f.classMode ? "true" : "false");
+      b.disabled = f.view === "maps";
+    });
     $$("#viewSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-view") === f.view ? "true" : "false"); });
     var yearLocked = f.view === "heat" || f.view === "annual" || f.view === "maps";
     $("#yearSel").value = f.view === "maps" ? String(mapYear())
