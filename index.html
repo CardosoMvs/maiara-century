@@ -128,6 +128,7 @@
   .chip input{accent-color:var(--accent); width:13px; height:13px; margin:0; cursor:pointer}
   .chip .code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace; font-weight:650; font-size:12px}
   .chip .dot{width:8px; height:8px; border-radius:50%; background:var(--c)}
+  #classSel{min-width:220px; max-width:100%}
   select{
     font:inherit; font-size:12.5px; color:var(--text-primary); background:var(--surface-1);
     border:1px solid var(--border); border-radius:8px; padding:5px 26px 5px 8px; cursor:pointer;
@@ -288,12 +289,13 @@
       </div>
       <div class="fg fg-class">
         <span class="flabel">Classe de solo</span>
-        <div class="seg" id="classSeg" role="group" aria-label="Classe de solo">
-          <button type="button" data-class="estado">Estado</button>
-          <button type="button" data-class="both">Estado + Neossolo</button>
-          <button type="button" data-class="neossolo">Neossolo</button>
-          <button type="button" data-class="par" title="Compara o Neossolo com parâmetros do estado × o Neossolo com parâmetros próprios, nos mesmos pixels">Comparação Neossolo (params.)</button>
-        </div>
+        <select id="classSel" aria-label="Classe de solo">
+          <option value="estado">Estado</option>
+          <option value="both">Estado + Neossolo</option>
+          <option value="neossolo">Neossolo</option>
+          <option value="par">Comparação Neossolo (params.)</option>
+          <option value="par_estado">Comparação Estado (params.)</option>
+        </select>
       </div>
       <div class="fg fg-year">
         <span class="flabel">Ano</span>
@@ -376,10 +378,8 @@
         <ul>
           <li><strong>Variáveis:</strong> cada uma em gráfico próprio; nunca são misturadas.</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
-          <li><strong>Classe:</strong> só estado, estado + Neossolo, só Neossolo, ou
-            <strong>Comparação Neossolo (params.)</strong>
-            (Neossolo com parâmetros do estado × Neossolo com parâmetros próprios, nos mesmos pixels;
-            os parâmetros próprios são a linha tracejada).</li>
+          <li><strong>Classe:</strong> só estado, estado + Neossolo, só Neossolo,
+            <strong>Comparação Neossolo (params.)</strong> ou <strong>Comparação Estado (params.)</strong>.</li>
           <li><strong>Ano:</strong> um ano específico ou todos; <strong>meses:</strong> mês único ou janela.</li>
           <li><strong>Visão:</strong> mensal, anual, distribuição espacial, mapa de calor ou mapas.</li>
         </ul>
@@ -420,6 +420,10 @@
         <p>No modo <strong>Comparação Neossolo (params.)</strong>, as duas últimas são comparadas nos mesmos pixels:
           linha sólida = parâmetros do estado; linha tracejada = parâmetros próprios. A diferença
           entre elas isola o efeito dos parâmetros do modelo, sem diferença de área.</p>
+        <p>No modo <strong>Comparação Estado (params.)</strong>, o traço sólido é a rodada do estado
+          inteiro e o tracejado é o <strong>cenário composto</strong>: fora da pegada do Neossolo vale
+          a rodada do estado; dentro dela, vale a rodada do Neossolo. Assim a estatística total do
+          estado é comparada diretamente entre os dois conjuntos de parâmetros.</p>
       </div>
       <div class="method">
         <h3>Estatística por cena</h3>
@@ -502,6 +506,7 @@
   function varMeta(vid){ return state.meta.variables.filter(function(v){ return v.id === vid; })[0]; }
   function dsMeta(dsId){ return state.meta.datasets.filter(function(d){ return d.id === dsId; })[0]; }
   function stateColor(sc){ return css("--s-" + sc.toLowerCase()); }
+  function dashedSoil(soil){ return soil === "neossolo" || soil === "estado_mais_neossolo"; }
   function idx(year, month){ return (year - Y0) * 12 + (month - 1); }
 
   function palette(){
@@ -540,7 +545,7 @@
       var ids = state.meta.variables.map(function(v){ return v.id; });
       if (Array.isArray(saved.vars)) f.vars = ids.filter(function(id){ return saved.vars.indexOf(id) !== -1; });
       if (Array.isArray(saved.states)) f.states = STATES.filter(function(sc){ return saved.states.indexOf(sc) !== -1; });
-      if (["estado","both","neossolo","par"].indexOf(saved.classMode) !== -1) f.classMode = saved.classMode;
+      if (["estado","both","neossolo","par","par_estado"].indexOf(saved.classMode) !== -1) f.classMode = saved.classMode;
       if (saved.year === "all" || (Number.isInteger(saved.year) && saved.year >= Y0 && saved.year <= Y1)) f.year = saved.year;
       if (Number.isInteger(saved.m0) && saved.m0 >= 1 && saved.m0 <= 12) f.m0 = saved.m0;
       if (Number.isInteger(saved.m1) && saved.m1 >= 1 && saved.m1 <= 12) f.m1 = saved.m1;
@@ -578,8 +583,9 @@
 
   function activeSeries(){
     var f = state.filters;
-    // no modo "2 rodadas" a visão de mapas volta aos recortes originais
-    var mode = (f.classMode === "par" && f.view === "maps") ? "both" : f.classMode;
+    // comparações não têm mapas próprios: a visão de mapas volta aos recortes originais
+    var mode = f.classMode;
+    if (f.view === "maps" && (mode === "par" || mode === "par_estado")) mode = "both";
     var out = [];
     f.states.forEach(function(sc){
       var sl = sc.toLowerCase();
@@ -588,6 +594,13 @@
                   label: sc + " · Neossolo (params. estado)", color: stateColor(sc)});
         out.push({ds: "neossolo_" + sl, state: sc, soil: "neossolo",
                   label: sc + " · Neossolo (params. próprios)", color: stateColor(sc)});
+        return;
+      }
+      if (mode === "par_estado"){
+        out.push({ds: "estado_" + sl, state: sc, soil: "estado",
+                  label: sc + " · Estado (params. estado)", color: stateColor(sc)});
+        out.push({ds: "estado_mais_neossolo_" + sl, state: sc, soil: "estado_mais_neossolo",
+                  label: sc + " · Estado + Neossolo (params.)", color: stateColor(sc)});
         return;
       }
       if (mode !== "neossolo"){
@@ -774,7 +787,7 @@
     var host = $("#filterLegend");
     if (!active.length){ host.innerHTML = "Nenhum estado ou classe selecionado."; return; }
     host.innerHTML = active.map(function(s){
-      return '<span class="leg-item"><span class="leg-line' + (s.soil === "neossolo" ? " dashed" : "") +
+      return '<span class="leg-item"><span class="leg-line' + (dashedSoil(s.soil) ? " dashed" : "") +
         '" style="--c:' + s.color + '"></span>' + esc(s.label) + '</span>';
     }).join("");
   }
@@ -824,7 +837,7 @@
           connectNulls: false,
           lineStyle: {
             width: 2, color: x.s.color, cap: "round", join: "round",
-            type: x.s.soil === "neossolo" ? "dashed" : "solid"
+            type: dashedSoil(x.s.soil) ? "dashed" : "solid"
           },
           itemStyle: {color: x.s.color},
           emphasis: {focus: "series", lineStyle: {width: 2.5}}
@@ -992,7 +1005,7 @@
   function statsTableHTML(vid, active, statsMap){
     var rows = active.map(function(s){
       var st = statsMap[s.ds];
-      return "<tr><td><span class=\"mini-line" + (s.soil === "neossolo" ? " dashed" : "") +
+      return "<tr><td><span class=\"mini-line" + (dashedSoil(s.soil) ? " dashed" : "") +
         "\" style=\"--c:" + s.color + "\"></span>" + esc(s.label) + "</td>" +
         "<td>" + fmt(st.mean) + "</td><td class=\"opt\">" + fmt(st.min) + "</td><td class=\"opt\">" + fmt(st.max) + "</td>" +
         "<td>" + fmt(st.p10) + "</td><td>" + fmt(st.p50) + "</td><td>" + fmt(st.p90) + "</td>" +
@@ -1045,8 +1058,10 @@
     var f = state.filters;
     var active = activeSeries();
     var pairMode = f.classMode === "par" && f.view !== "maps";
+    var pairEstado = f.classMode === "par_estado" && f.view !== "maps";
     var area = 0, hasArea = false;
     active.forEach(function(s){
+      if (s.soil === "estado_mais_neossolo") return;   // mesma area do estado
       if (pairMode && s.soil !== "estado_na_area") return;
       var d = dsMeta(s.ds);
       if (d && finite(d.valid_km2)){ area += d.valid_km2; hasArea = true; }
@@ -1054,9 +1069,10 @@
     $("#kArea").textContent = hasArea ? nf0.format(area) + " km²" : "—";
     $("#kAreaSub").textContent = pairMode
       ? "área do recorte de Neossolo (mesma nos dois)"
-      : (f.classMode === "both" || f.classMode === "par"
+      : (pairEstado ? "área do estado (a mesma nos dois)"
+      : (f.classMode === "both" || f.classMode === "par" || f.classMode === "par_estado"
         ? "soma dos recortes (podem se sobrepor)"
-        : "área válida dos recortes ativos");
+        : "área válida dos recortes ativos"));
     $("#kSeries").textContent = active.length;
     var ey = calcYear(), w = calcWindow();
     $("#kPeriod").textContent = ey === "all" ? "1960–2024" : String(ey);
@@ -1140,7 +1156,7 @@
     var year = mapYear();
     var rows = active.map(function(s){
       var st = statsMap[s.ds];
-      return '<tr><td><span class="mini-line' + (s.soil === "neossolo" ? " dashed" : "") +
+      return '<tr><td><span class="mini-line' + (dashedSoil(s.soil) ? " dashed" : "") +
         '" style="--c:' + s.color + '"></span>' + esc(s.label) + '</td>' +
         '<td>' + fmt(st.mean) + '</td><td>' + fmt(st.p10) + '</td><td>' + fmt(st.p50) + '</td><td>' + fmt(st.p90) + '</td>' +
         '<td>' + trendLabel(st.trend) + '</td></tr>';
@@ -1269,8 +1285,9 @@
       });
       applyFilters();
     });
-    $$("#classSeg button").forEach(function(btn){
-      btn.addEventListener("click", function(){ f.classMode = btn.getAttribute("data-class"); applyFilters(); });
+    $("#classSel").addEventListener("change", function(e){
+      f.classMode = e.target.value;
+      applyFilters();
     });
     $$("#viewSeg button").forEach(function(btn){
       btn.addEventListener("click", function(){ f.view = btn.getAttribute("data-view"); applyFilters(); });
@@ -1312,7 +1329,7 @@
     var f = state.filters;
     $$("#varChips input").forEach(function(cb){ cb.checked = f.vars.indexOf(cb.value) !== -1; });
     $$("#stateChips input").forEach(function(cb){ cb.checked = f.states.indexOf(cb.value) !== -1; });
-    $$("#classSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-class") === f.classMode ? "true" : "false"); });
+    $("#classSel").value = f.classMode;
     $$("#viewSeg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-view") === f.view ? "true" : "false"); });
     var yearLocked = f.view === "heat" || f.view === "annual" || f.view === "maps";
     $("#yearSel").value = f.view === "maps" ? String(mapYear())
@@ -1343,6 +1360,11 @@
         ? " No modo Comparação Neossolo (params.), os mapas mostram os recortes originais (Estado e Neossolo)."
         : " Sólido: Neossolo com os parâmetros do estado (leitura da rodada do estado nessa área). Tracejado: Neossolo com parâmetros próprios (rodada separada).";
     }
+    if (f.classMode === "par_estado"){
+      hint += f.view === "maps"
+        ? " No modo Comparação Estado (params.), os mapas mostram os recortes originais (Estado e Neossolo)."
+        : " Sólido: rodada do estado. Tracejado: composto — rodada do Neossolo sobreposta apenas na pegada do Neossolo.";
+    }
     $("#filterHint").textContent = hint.trim();
     renderLegend();
   }
@@ -1372,7 +1394,7 @@
 
   function renderDownloads(){
     var links = [
-      ["data/resumo.csv", "Resumo estatístico", "90 linhas · variáveis × recortes"],
+      ["data/resumo.csv", "Resumo estatístico", "120 linhas · variáveis × recortes"],
       ["data/series_anuais.csv", "Séries anuais", "médias de 1960 a 2024"],
       ["data/meta.json", "Metadados e séries anuais", "JSON da página"]
     ];
@@ -1387,12 +1409,13 @@
 
   function renderCoverage(){
     var rows = state.meta.datasets.map(function(d){
-      return "<tr><td><span class=\"mini-line" + (d.soil === "neossolo" ? " dashed" : "") +
-        "\" style=\"--c:" + (d.soil === "neossolo" ? stateColor(d.state) : stateColor(d.state)) + "\"></span>" +
+      return "<tr><td><span class=\"mini-line" + (dashedSoil(d.soil) ? " dashed" : "") +
+        "\" style=\"--c:" + stateColor(d.state) + "\"></span>" +
         esc(d.label) + "</td>" +
         "<td>" + esc(STATE_NAMES[d.state] || d.state) + "</td>" +
         "<td>" + (d.soil === "neossolo" ? "Neossolo Litólico"
-          : (d.soil === "estado_na_area" ? "Neossolo (params. estado)" : "Estado completo")) + "</td>" +
+          : (d.soil === "estado_na_area" ? "Neossolo (params. estado)"
+          : (d.soil === "estado_mais_neossolo" ? "Estado + Neossolo (params.)" : "Estado completo"))) + "</td>" +
         "<td>" + (d.valid_km2 !== null ? nf0.format(d.valid_km2) : "—") + "</td>" +
         "<td>" + (d.coverage_pct !== null ? nf1.format(d.coverage_pct) + "%" : "—") + "</td></tr>";
     });

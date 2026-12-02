@@ -7,16 +7,17 @@ para Alagoas, Pernambuco e Sergipe, no estado completo e nos recortes de
 - Período: **jan/1960 a dez/2024** (65 anos, mensal)
 - Variáveis: **10** (pools de carbono + respiração)
 - Recortes: **6** (3 estados × 2 classes de recorte) + **3 séries pareadas**
-  (rodada do estado restrita à área do Neossolo)
-- Cenas processadas: **46.800** GeoTIFFs (+ **23.400** cenas pareadas estado ×
-  Neossolo, relidas nos mesmos pixels)
+  (rodada do estado restrita à área do Neossolo) + **3 séries compostas**
+  (estado com a rodada do Neossolo sobreposta na pegada do Neossolo)
+- Cenas processadas: **46.800** GeoTIFFs (+ **23.400** cenas pareadas e
+  **23.400** cenas compostas)
 
 A página é estática e foi feita para o GitHub Pages. Os rasters originais
 (≈ 184 GB) não entram no repositório; aqui ficam apenas os agregados e a análise.
 
 A página funciona como um dashboard: filtros de **variáveis** (siglas), **estados**,
-**classe de solo** (estado completo, estado + Neossolo, só Neossolo ou
-**Comparação Neossolo (params.)**),
+**classe de solo** (estado completo, estado + Neossolo, só Neossolo,
+**Comparação Neossolo (params.)** ou **Comparação Estado (params.)**),
 **ano**, **janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
 cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
@@ -30,8 +31,8 @@ vendor/echarts.min.js      biblioteca de gráficos (Apache ECharts 5.5.1)
 data/meta.json             metadados, séries anuais, climatologia e resumo
 data/mensal/<variavel>.json séries mensais completas (780 pontos por variável e recorte)
 data/csv/<recorte>.csv     série mensal em CSV (10 variáveis por linha)
-data/resumo.csv            resumo estatístico (90 combinações)
-data/series_anuais.csv     médias anuais (90 séries)
+data/resumo.csv            resumo estatístico (120 combinações)
+data/series_anuais.csv     médias anuais (120 séries)
 data/maps/<variavel>/<recorte>.png  mapas anuais de 2024 (estado e Neossolo)
 data/maps/meta.json        ano e escalas de cor dos mapas
 ```
@@ -51,6 +52,11 @@ média, desvio, mínimo, máximo e percentis p10/p50/p90.
   Comparação Neossolo (params.), as leituras (2) e (3) são comparadas nos mesmos pixels: sólido = parâmetros do
   estado, tracejado = parâmetros próprios; a diferença isola o efeito dos
   parâmetros do modelo.
+- **Cenário composto (Comparação Estado):** o raster do estado recebe, em
+  memória, a rodada do Neossolo somente nos pixels da pegada do Neossolo; fora
+  dela permanece a rodada do estado. A série “Estado + Neossolo (params.)” é a
+  estatística do estado inteiro nesse cenário, comparável à rodada do estado.
+  Nenhum raster original é alterado.
 - **Série anual:** média dos meses da janela em cada ano. Para `resp.1.`, que é
   acumulada dentro do ano (reinicia em janeiro), o valor anual é o acumulado no
   último mês da janela (dezembro para a janela completa).

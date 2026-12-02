@@ -8,6 +8,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,aglivc,C vivo acima do solo,12
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,aglivc,C vivo acima do solo,116.76,93.45,117.44,140.38,61.05,150.3,-2.574,-2.2,0.049,-19.2,-15.38,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,aglivc,C vivo acima do solo,114.23,80.56,117.76,142.79,50.72,143.14,-2.305,-2.02,0.041,-17.41,-14.64,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,aglivc,C vivo acima do solo,129.82,105.01,132.3,150.16,79.08,149.24,-1.648,-1.27,0.037,-10.61,-8.02,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,aglivc,C vivo acima do solo,115.99,87.6,117.82,143.28,60.61,146.27,-2.144,-1.85,0.039,-17.33,-13.84,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,aglivc,C vivo acima do solo,89.87,41.47,91.03,137.36,36.6,130.42,-3.29,-3.66,0.082,-21.7,-22.15,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,aglivc,C vivo acima do solo,121.09,92.71,123.43,145.27,70.64,148.22,-2.736,-2.26,0.075,-17.22,-13.45,12437
 estado_al,AL,estado,Estado — AL,rleavc,Folhas (florestal),61.22,19.49,36.49,164.95,35.73,80.83,-1.159,-1.89,0.044,-8.15,-12.81,13380
 estado_pe,PE,estado,Estado — PE,rleavc,Folhas (florestal),72.63,20.29,60.45,141.25,32.16,104.34,-2.4,-3.3,0.087,-16.35,-21.11,84122
 estado_se,SE,estado,Estado — SE,rleavc,Folhas (florestal),103.87,20.57,68.76,231.78,55.66,130.16,-2.027,-1.95,0.05,-8.63,-8.62,12436
@@ -17,6 +20,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,rleavc,Folhas (florestal),101.
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,rleavc,Folhas (florestal),51.75,22.31,36.2,115.14,25.98,73.35,-1.485,-2.87,0.072,-8.84,-16.48,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,rleavc,Folhas (florestal),93.34,30.7,93.18,160.23,40.58,122.77,-2.584,-2.77,0.066,-18.34,-18.41,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,rleavc,Folhas (florestal),124.36,27.63,95.12,243.33,68.43,151.67,-2.231,-1.79,0.05,-10.7,-8.79,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,rleavc,Folhas (florestal),60.3,19.54,36.29,164.73,35.36,79.87,-1.164,-1.93,0.047,-8.36,-13.21,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,rleavc,Folhas (florestal),71.19,20.31,59.5,137.0,31.03,103.71,-2.559,-3.59,0.1,-17.42,-22.64,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,rleavc,Folhas (florestal),93.41,20.77,65.0,203.25,48.47,122.38,-2.421,-2.59,0.07,-10.43,-11.38,12437
 estado_al,AL,estado,Estado — AL,fbrchc,Galhos finos (florestal),620.41,173.52,239.37,1815.92,530.32,694.05,-16.487,-2.66,0.46,-72.07,-11.65,13380
 estado_pe,PE,estado,Estado — PE,fbrchc,Galhos finos (florestal),721.26,233.9,579.6,1293.73,615.66,793.23,-23.423,-3.25,0.789,-128.89,-16.8,84122
 estado_se,SE,estado,Estado — SE,fbrchc,Galhos finos (florestal),1402.34,172.17,489.72,3979.65,1111.01,1587.4,-33.52,-2.39,0.27,-198.47,-14.51,12436
@@ -26,6 +32,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,fbrchc,Galhos finos (florestal
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,fbrchc,Galhos finos (florestal),418.24,182.99,252.61,980.77,339.37,495.84,-9.987,-2.39,0.176,-27.85,-7.26,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,fbrchc,Galhos finos (florestal),872.72,256.43,838.85,1585.63,760.72,968.2,-22.556,-2.58,0.55,-112.06,-12.4,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,fbrchc,Galhos finos (florestal),1802.5,212.79,766.14,4428.29,1455.99,1996.16,-43.878,-2.43,0.358,-264.73,-14.77,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,fbrchc,Galhos finos (florestal),613.11,173.68,240.4,1815.79,525.69,685.58,-16.966,-2.77,0.491,-74.34,-12.1,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,fbrchc,Galhos finos (florestal),715.3,234.51,582.04,1267.86,605.55,798.1,-25.861,-3.62,0.835,-144.0,-18.66,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,fbrchc,Galhos finos (florestal),1162.66,172.97,477.31,3226.28,877.02,1356.6,-38.143,-3.28,0.342,-219.58,-19.16,12437
 estado_al,AL,estado,Estado — AL,rlwodc,Madeira grossa (florestal),1046.98,270.49,383.7,3107.7,962.75,1112.98,-11.741,-1.12,0.294,-50.04,-4.86,13380
 estado_pe,PE,estado,Estado — PE,rlwodc,Madeira grossa (florestal),1267.44,382.18,1033.0,2235.51,1137.5,1355.51,-30.596,-2.41,0.881,-167.37,-12.57,84122
 estado_se,SE,estado,Estado — SE,rlwodc,Madeira grossa (florestal),2392.84,256.03,767.23,6891.73,2126.11,2561.76,-25.806,-1.08,0.19,-169.98,-7.24,12436
@@ -35,6 +44,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,rlwodc,Madeira grossa (florest
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,rlwodc,Madeira grossa (florestal),679.57,283.24,403.12,1612.52,576.08,746.82,0.562,0.08,0.001,22.62,3.67,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,rlwodc,Madeira grossa (florestal),1502.12,434.95,1510.71,2641.75,1381.49,1596.48,-24.715,-1.65,0.637,-122.36,-7.97,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,rlwodc,Madeira grossa (florestal),3095.34,328.52,1228.3,7681.17,2764.43,3272.81,-40.429,-1.31,0.338,-258.03,-8.36,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,rlwodc,Madeira grossa (florestal),1035.59,270.76,385.84,3107.62,952.72,1099.71,-12.513,-1.21,0.335,-53.7,-5.25,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,rlwodc,Madeira grossa (florestal),1263.7,383.11,1041.87,2223.82,1124.9,1367.13,-34.398,-2.72,0.914,-189.3,-14.12,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,rlwodc,Madeira grossa (florestal),1991.62,257.34,756.59,5695.69,1724.06,2168.7,-31.261,-1.57,0.266,-195.66,-9.96,12437
 estado_al,AL,estado,Estado — AL,stdedc,Morto em pé,78.17,54.65,78.92,100.47,40.31,104.06,-1.986,-2.54,0.068,-14.61,-17.02,13380
 estado_pe,PE,estado,Estado — PE,stdedc,Morto em pé,60.45,31.06,59.23,92.01,32.0,86.76,-1.879,-3.11,0.072,-10.98,-17.28,84122
 estado_se,SE,estado,Estado — SE,stdedc,Morto em pé,76.87,50.48,78.0,101.48,47.7,97.33,-1.895,-2.47,0.097,-11.94,-14.45,12436
@@ -44,6 +56,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,stdedc,Morto em pé,78.95,58.2
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,stdedc,Morto em pé,80.67,61.37,80.59,100.57,42.07,112.67,-2.736,-3.39,0.099,-19.23,-21.53,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,stdedc,Morto em pé,71.49,47.53,71.55,95.19,35.7,93.33,-1.313,-1.84,0.035,-9.04,-12.32,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,stdedc,Morto em pé,76.66,51.11,77.79,101.32,49.6,94.07,-1.495,-1.95,0.074,-9.59,-11.9,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,stdedc,Morto em pé,77.69,54.5,78.08,100.07,40.21,103.94,-2.17,-2.79,0.08,-15.52,-18.05,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,stdedc,Morto em pé,59.58,31.03,57.86,90.81,31.7,86.29,-1.915,-3.21,0.074,-11.08,-17.56,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,stdedc,Morto em pé,77.8,54.13,78.64,100.05,45.81,99.9,-2.334,-3.0,0.121,-14.31,-16.85,12437
 estado_al,AL,estado,Estado — AL,frootc,Raízes finas (florestal),130.16,71.42,95.26,261.99,112.01,157.79,0.035,0.03,0.0,2.64,2.0,13380
 estado_pe,PE,estado,Estado — PE,frootc,Raízes finas (florestal),148.34,76.45,139.08,231.55,124.03,173.69,0.259,0.17,0.002,4.4,3.06,84122
 estado_se,SE,estado,Estado — SE,frootc,Raízes finas (florestal),192.95,72.79,147.86,369.08,170.62,218.6,-0.302,-0.16,0.003,-0.54,-0.28,12436
@@ -53,6 +68,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,frootc,Raízes finas (floresta
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,frootc,Raízes finas (florestal),125.74,79.06,105.54,215.45,103.63,159.32,0.792,0.63,0.011,9.01,7.21,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,frootc,Raízes finas (florestal),174.79,89.83,170.97,264.24,145.02,197.27,-1.614,-0.92,0.077,-8.94,-5.02,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,frootc,Raízes finas (florestal),221.43,85.8,186.39,398.72,196.84,258.14,-0.936,-0.42,0.022,-4.28,-1.87,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,frootc,Raízes finas (florestal),131.31,71.61,96.33,264.71,112.85,158.43,0.21,0.16,0.001,3.37,2.55,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,frootc,Raízes finas (florestal),149.51,76.8,140.29,233.51,124.76,174.35,0.162,0.11,0.001,3.43,2.36,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,frootc,Raízes finas (florestal),187.02,73.3,153.94,333.82,166.98,217.99,-0.426,-0.23,0.006,1.45,0.78,12437
 estado_al,AL,estado,Estado — AL,crootc,Raízes grossas (florestal),238.62,66.74,92.06,698.43,203.97,266.94,-6.341,-2.66,0.46,-27.72,-11.65,13380
 estado_pe,PE,estado,Estado — PE,crootc,Raízes grossas (florestal),277.41,89.96,222.92,497.59,236.79,305.09,-9.009,-3.25,0.789,-49.57,-16.8,84122
 estado_se,SE,estado,Estado — SE,crootc,Raízes grossas (florestal),539.36,66.22,188.35,1530.64,427.31,610.54,-12.892,-2.39,0.27,-76.33,-14.51,12436
@@ -62,6 +80,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,crootc,Raízes grossas (flores
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,crootc,Raízes grossas (florestal),160.86,70.38,97.16,377.22,130.53,190.71,-3.841,-2.39,0.176,-10.71,-7.26,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,crootc,Raízes grossas (florestal),335.66,98.63,322.64,609.86,292.59,372.38,-8.675,-2.58,0.55,-43.1,-12.4,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,crootc,Raízes grossas (florestal),693.27,81.84,294.67,1703.19,560.0,767.76,-16.876,-2.43,0.358,-101.82,-14.77,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,crootc,Raízes grossas (florestal),235.81,66.8,92.46,698.38,202.19,263.69,-6.525,-2.77,0.491,-28.59,-12.1,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,crootc,Raízes grossas (florestal),275.11,90.2,223.86,487.64,232.9,306.96,-9.947,-3.62,0.835,-55.38,-18.66,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,crootc,Raízes grossas (florestal),447.18,66.53,183.58,1240.88,337.31,521.77,-14.671,-3.28,0.342,-84.45,-19.16,12437
 estado_al,AL,estado,Estado — AL,bglivc,C vivo abaixo do solo,330.25,198.43,316.53,485.69,193.77,482.44,-11.497,-3.48,0.106,-76.58,-21.81,13380
 estado_pe,PE,estado,Estado — PE,bglivc,C vivo abaixo do solo,241.86,102.87,222.84,408.58,139.56,361.2,-7.233,-2.99,0.056,-42.54,-18.0,84122
 estado_se,SE,estado,Estado — SE,bglivc,C vivo abaixo do solo,389.41,209.41,384.28,565.46,202.12,558.52,-20.776,-5.34,0.209,-96.41,-25.16,12436
@@ -71,6 +92,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,bglivc,C vivo abaixo do solo,3
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,bglivc,C vivo abaixo do solo,319.41,214.18,304.58,454.31,177.87,493.86,-13.958,-4.37,0.132,-83.05,-24.56,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,bglivc,C vivo abaixo do solo,316.35,192.16,319.41,431.22,181.36,470.1,-7.724,-2.44,0.038,-48.41,-15.95,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,bglivc,C vivo abaixo do solo,435.14,255.22,411.66,671.57,220.73,613.41,-21.375,-4.91,0.184,-103.27,-24.7,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,bglivc,C vivo abaixo do solo,321.01,197.39,300.93,483.01,189.91,463.49,-11.901,-3.71,0.124,-80.08,-23.08,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,bglivc,C vivo abaixo do solo,229.06,102.83,207.71,387.74,133.62,333.79,-7.432,-3.24,0.07,-44.12,-19.26,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,bglivc,C vivo abaixo do solo,325.98,208.87,309.97,446.29,180.26,463.53,-18.185,-5.58,0.248,-90.65,-26.42,12437
 estado_al,AL,estado,Estado — AL,somsc,C orgânico do solo,2539.53,2085.13,2376.27,3275.07,2451.04,2626.91,4.682,0.18,0.039,23.79,0.93,13380
 estado_pe,PE,estado,Estado — PE,somsc,C orgânico do solo,3270.04,2480.98,3211.09,4156.02,3170.99,3348.98,-0.348,-0.01,0.0,5.75,0.17,84122
 estado_se,SE,estado,Estado — SE,somsc,C orgânico do solo,2942.47,2151.58,2794.3,3911.91,2787.78,3156.44,21.07,0.72,0.197,104.89,3.51,12436
@@ -80,6 +104,9 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,somsc,C orgânico do solo,3229
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,somsc,C orgânico do solo,2544.6,2120.89,2447.84,2999.47,2434.99,2647.38,3.935,0.15,0.022,6.22,0.24,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,somsc,C orgânico do solo,3273.47,2557.01,3261.93,3990.17,3157.77,3376.42,-1.431,-0.04,0.002,2.28,0.07,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,somsc,C orgânico do solo,3082.14,2303.59,2888.73,4141.72,2933.01,3316.19,21.34,0.69,0.185,116.34,3.72,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,somsc,C orgânico do solo,2563.9,2088.93,2385.67,3331.56,2479.61,2650.78,6.058,0.24,0.071,31.29,1.21,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,somsc,C orgânico do solo,3312.64,2495.59,3246.08,4211.88,3222.39,3380.21,1.436,0.04,0.004,16.81,0.5,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,somsc,C orgânico do solo,3012.47,2175.96,2894.54,3987.17,2857.99,3207.87,24.906,0.83,0.313,122.67,4.05,12437
 estado_al,AL,estado,Estado — AL,resp.1.,Respiração anual,528.54,388.09,478.11,770.78,364.11,644.63,-6.092,-1.15,0.035,-46.98,-8.59,13380
 estado_pe,PE,estado,Estado — PE,resp.1.,Respiração anual,535.14,364.14,524.03,718.21,307.72,682.42,-10.861,-2.03,0.073,-71.86,-12.98,84122
 estado_se,SE,estado,Estado — SE,resp.1.,Respiração anual,646.1,386.71,587.84,963.71,489.15,762.68,-1.718,-0.27,0.003,-17.42,-2.67,12436
@@ -89,3 +116,6 @@ neossolo_se,SE,neossolo,Neossolo Litólico — SE,resp.1.,Respiração anual,683
 estado_na_area_al,AL,estado_na_area,Neossolo (params. estado) — AL,resp.1.,Respiração anual,514.38,412.27,482.44,678.63,360.15,642.75,-8.082,-1.57,0.057,-57.79,-10.81,2161
 estado_na_area_pe,PE,estado_na_area,Neossolo (params. estado) — PE,resp.1.,Respiração anual,608.0,455.62,608.52,768.31,350.77,758.32,-7.793,-1.28,0.036,-57.41,-9.3,11979
 estado_na_area_se,SE,estado_na_area,Neossolo (params. estado) — SE,resp.1.,Respiração anual,701.85,449.54,637.5,1006.79,539.57,832.05,-0.641,-0.09,0.0,-10.96,-1.55,5724
+estado_mais_neossolo_al,AL,estado_mais_neossolo,Estado + Neossolo (params.) — AL,resp.1.,Respiração anual,528.16,387.7,476.67,775.26,365.43,645.7,-6.791,-1.29,0.044,-50.9,-9.27,13380
+estado_mais_neossolo_pe,PE,estado_mais_neossolo,Estado + Neossolo (params.) — PE,resp.1.,Respiração anual,534.69,364.26,524.25,716.6,310.79,681.85,-11.45,-2.14,0.081,-75.21,-13.54,84122
+estado_mais_neossolo_se,SE,estado_mais_neossolo,Estado + Neossolo (params.) — SE,resp.1.,Respiração anual,637.79,386.37,592.38,933.58,480.44,745.65,-4.387,-0.69,0.02,-29.66,-4.57,12437
