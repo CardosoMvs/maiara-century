@@ -12,11 +12,12 @@ para Alagoas, Pernambuco e Sergipe, no estado completo e nos recortes de
 A página é estática e foi feita para o GitHub Pages. Os rasters originais
 (≈ 184 GB) não entram no repositório; aqui ficam apenas os agregados e a análise.
 
-As variáveis **nunca são misturadas no mesmo gráfico**: caixas de seleção no topo
-escolhem quais variáveis aparecem, e cada uma ganha blocos próprios de séries
-anuais, sazonalidade, mapa mensal, tendência e distribuição espacial. A seleção
-fica salva no navegador (localStorage). Os gráficos são renderizados sob demanda
-ao rolar a página.
+A página funciona como um dashboard: filtros de **variáveis** (siglas), **estados**,
+**classe de solo** (estado completo, estado + Neossolo ou só Neossolo), **ano**,
+**janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
+As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
+cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
+Neossolo. A seleção fica salva no navegador (localStorage).
 
 ## Estrutura
 
@@ -28,6 +29,8 @@ data/mensal/<variavel>.json séries mensais completas (780 pontos por variável 
 data/csv/<recorte>.csv     série mensal em CSV (10 variáveis por linha)
 data/resumo.csv            resumo estatístico (60 combinações)
 data/series_anuais.csv     médias anuais (60 séries)
+data/maps/<variavel>/<recorte>.png  mapas anuais de 2024 (estado e Neossolo)
+data/maps/meta.json        ano e escalas de cor dos mapas
 ```
 
 ## Metodologia
@@ -38,9 +41,11 @@ passo de 2 colunas (≈ 2,5% dos pixels). A amostragem foi validada contra leitu
 integrais, com erro típico abaixo de 1% na média. Sobre a amostra calculam-se
 média, desvio, mínimo, máximo e percentis p10/p50/p90.
 
-- **Série anual:** média dos 12 meses de cada ano. Para `resp.1.`, que é
-  acumulada dentro do ano (reinicia em janeiro), o valor anual é o total de
-  dezembro.
+- **Série anual:** média dos meses da janela em cada ano. Para `resp.1.`, que é
+  acumulada dentro do ano (reinicia em janeiro), o valor anual é o acumulado no
+  último mês da janela (dezembro para a janela completa).
+- **Mapas anuais:** 2024, com média de jan–dez (dezembro para `resp.1.`) e escala
+  de cor fixa por variável, permitindo comparar estado e Neossolo espacialmente.
 - **Climatologia mensal:** média de cada mês ao longo de 1960–2024.
 - **Tendência:** mínimos quadrados sobre as séries anuais; percentual por década
   relativo à média do período.
