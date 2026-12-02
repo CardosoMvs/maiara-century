@@ -18,7 +18,8 @@ A página é estática e foi feita para o GitHub Pages. Os rasters originais
 A página funciona como um dashboard: filtros numa **barra lateral** (gaveta no
 celular), **um gráfico por variável marcada** e, em cada gráfico, a opção de
 **combinar outras variáveis** por checkboxes no topo (normalizadas pela média
-quando há mais de uma). Os filtros são **variáveis** (siglas), **estados**,
+quando há mais de uma). Nos modos de comparação, a combinação fica disponível
+com um estado selecionado: a cor indica a variável e o tracejado, a rodada. Os filtros são **variáveis** (siglas), **estados**,
 **comparação** (Só Estado, Comparar Neossolo ou Comparar Estado), **ano**,
 **janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio

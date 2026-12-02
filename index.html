@@ -227,7 +227,7 @@
     font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
     font-weight:650; font-size:11px; color:var(--text-primary);
   }
-  .cv-line{display:inline-block; width:14px; height:2px; background:var(--text-secondary); border-radius:1px}
+  .cv-line{display:inline-block; width:14px; height:2px; background:var(--c, var(--text-secondary)); border-radius:1px}
   .cv-line.dashed{background:repeating-linear-gradient(90deg,var(--text-secondary) 0 4px,transparent 4px 7px)}
   .cv-line.dotted{background:repeating-linear-gradient(90deg,var(--text-secondary) 0 2px,transparent 2px 5px)}
   .cv-add{
@@ -465,8 +465,10 @@
         <h3>Filtros do dashboard</h3>
         <ul>
           <li><strong>Variáveis:</strong> cada uma em seu próprio gráfico; no topo de cada gráfico, o botão
-            “Adicionar variável” abre checkboxes para combinar outras variáveis no mesmo gráfico (com normalização
-            automática pela média quando há mais de uma).</li>
+            “Adicionar variável” abre checkboxes para combinar outras variáveis no mesmo gráfico (com
+            normalização automática pela média quando há mais de uma). Nos modos de comparação, a
+            combinação fica disponível com <strong>um estado selecionado</strong>: a cor indica a
+            variável e o tracejado, a rodada (estado × neossolo).</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
           <li><strong>Comparação:</strong> <strong>Só Estado</strong>, <strong>Comparar Neossolo</strong>
             ou <strong>Comparar Estado</strong>. Na visão Mapas a comparação fica desativada
@@ -957,7 +959,7 @@
     };
   }
 
-  function lineOptionVars(vid, vars, active, norm){
+  function lineOptionVars(vid, vars, active, norm, varColors){
     var p = palette();
     var f = state.filters;
     var rows = [];
@@ -1005,6 +1007,8 @@
         splitLine: {lineStyle: {color: p.grid}}
       }),
       series: rows.map(function(r){
+        var col = varColors ? varColor(r.vi) : r.s.color;
+        var typ = varColors ? (dashedSoil(r.s.soil) ? "dashed" : "solid") : varDash(r.vi);
         return {
           name: multi ? r.v + " · " + r.s.label : r.s.label,
           type: "line",
@@ -1014,9 +1018,9 @@
           symbolSize: 8,
           connectNulls: false,
           lineStyle: {
-            width: 2, color: r.s.color, cap: "round", join: "round", type: varDash(r.vi)
+            width: 2, color: col, cap: "round", join: "round", type: typ
           },
-          itemStyle: {color: r.s.color},
+          itemStyle: {color: col},
           emphasis: {focus: "series", lineStyle: {width: 2.5}}
         };
       })
@@ -1179,16 +1183,19 @@
   }
 
   /* ---------------- tables ---------------- */
-  function statsTableHTML(vars, active){
+  function statsTableHTML(vars, active, varColors){
     var multi = vars.length > 1;
     var rows = [];
     vars.forEach(function(v, vi){
       active.forEach(function(s){
         var st = seriesStats(v, s);
-        var dashCls = multi ? " " + varDash(vi) : (dashedSoil(s.soil) ? " dashed" : "");
+        var dashCls = multi
+          ? (varColors ? (dashedSoil(s.soil) ? " dashed" : "") : " " + varDash(vi))
+          : (dashedSoil(s.soil) ? " dashed" : "");
+        var col = varColors ? varColor(vi) : s.color;
         var label = multi ? v + " · " + s.label : s.label;
         rows.push("<tr><td><span class=\"mini-line" + dashCls +
-          "\" style=\"--c:" + s.color + "\"></span>" + esc(label) + "</td>" +
+          "\" style=\"--c:" + col + "\"></span>" + esc(label) + "</td>" +
           "<td>" + fmt(st.mean) + "</td><td class=\"opt\">" + fmt(st.min) + "</td><td class=\"opt\">" + fmt(st.max) + "</td>" +
           "<td>" + fmt(st.p10) + "</td><td>" + fmt(st.p50) + "</td><td>" + fmt(st.p90) + "</td>" +
           "<td>" + trendLabel(st.trend) + "</td></tr>");
@@ -1368,9 +1375,18 @@
   function varDash(i){
     return i === 0 ? "solid" : (i === 1 ? "dashed" : "dotted");
   }
-  function cardVarsControl(base, vars, norm){
+  function isCmpMode(){
+    var m = state.filters.classMode;
+    return m === "par" || m === "par_estado";
+  }
+  function varColor(i){
+    return stateColor(["AL", "PE", "SE"][i % 3]);
+  }
+  function cardVarsControl(base, vars, norm, varColors){
     var chips = vars.map(function(vid, i){
-      return '<span class="cv-chip"><span class="cv-line ' + varDash(i) + '"></span>' + esc(vid) + '</span>';
+      var cls = varColors ? "solid" : varDash(i);
+      var st = varColors ? ' style="--c:' + varColor(i) + '"' : '';
+      return '<span class="cv-chip"><span class="cv-line ' + cls + '"' + st + '></span>' + esc(vid) + '</span>';
     }).join("");
     var boxes = varIds().map(function(vid){
       var on = vars.indexOf(vid) !== -1;
@@ -1404,8 +1420,10 @@
     }
     f.vars.forEach(function(base){
       var vid = base;
-      var canMix = (f.view === "monthly" || f.view === "annual") && f.classMode === "estado";
+      var canMix = (f.view === "monthly" || f.view === "annual") &&
+        (!isCmpMode() || f.states.length === 1);
       var useVars = canMix ? cardVars(vid) : [vid];
+      var varColors = canMix && isCmpMode();
       var norm = canMix && useVars.length > 1 &&
         (state.cardNorm[vid] === undefined ? true : !!state.cardNorm[vid]);
       var v = varMeta(vid);
@@ -1437,13 +1455,17 @@
       var normNote = norm
         ? '<p class="table-note">Gráfico normalizado: cada variável é dividida pela própria média da janela (média = 100).</p>'
         : '';
+      var mixBlockedNote = ((f.view === "monthly" || f.view === "annual") && isCmpMode() && f.states.length > 1)
+        ? '<p class="table-note">Para combinar variáveis nos modos de comparação, selecione um estado.</p>'
+        : '';
       card.innerHTML = head +
-        (canMix ? cardVarsControl(vid, useVars, norm) : '') +
+        (canMix ? cardVarsControl(vid, useVars, norm, varColors) : '') +
+        mixBlockedNote +
         '<div class="chart dash-chart' + chartClass + '" id="chart-' + sid + '"></div>' +
         (f.view === "heat"
           ? '<div class="grad-legend"><span id="heatMin-' + sid + '">—</span><span class="seq-bar" id="heatBar-' + sid + '"></span><span id="heatMax-' + sid + '">—</span><span class="muted">g C m⁻²</span></div>'
           : '') +
-        statsTableHTML(useVars, active) +
+        statsTableHTML(useVars, active, varColors) +
         '<p class="table-note">Média/mín/máx dos valores plotados; p10/p50/p90 = média espacial na janela; % / déc = tendência histórica (1960–2024) na janela de meses.</p>' +
         normNote +
         (f.view === "dist" ? '' : '<details class="vals"><summary>Valores plotados</summary><div class="vals-body"></div></details>');
@@ -1452,7 +1474,7 @@
       initChart("dash", el, function(){
         if (f.view === "heat") return heatOption(vid);
         if (f.view === "dist") return distOption(vid, active);
-        return lineOptionVars(vid, useVars, active, norm);
+        return lineOptionVars(vid, useVars, active, norm, varColors);
       });
       var addBtn = card.querySelector(".cv-add");
       if (addBtn){
