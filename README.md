@@ -15,7 +15,8 @@ A página é estática e foi feita para o GitHub Pages. Os rasters originais
 (≈ 184 GB) não entram no repositório; aqui ficam apenas os agregados e a análise.
 
 A página funciona como um dashboard: filtros de **variáveis** (siglas), **estados**,
-**classe de solo** (estado completo, estado + Neossolo, só Neossolo ou **2 rodadas**),
+**classe de solo** (estado completo, estado + Neossolo, só Neossolo ou
+**Comparação Neossolo (params.)**),
 **ano**, **janela de meses** e **visão** (mensal, anual, distribuição, calor ou mapas).
 As variáveis **nunca são misturadas no mesmo gráfico**: cada uma ganha seu próprio
 cartão. As séries de estados são sobrepostas com cor por estado e tracejado para
@@ -43,11 +44,11 @@ passo de 2 colunas (≈ 2,5% dos pixels). A amostragem foi validada contra leitu
 integrais, com erro típico abaixo de 1% na média. Sobre a amostra calculam-se
 média, desvio, mínimo, máximo e percentis p10/p50/p90.
 
-- **Comparação pareada (2 rodadas):** três leituras da área de Neossolo —
+- **Comparação Neossolo (params.):** três leituras da área de Neossolo —
   (1) **Estado**: rodada do estado inteiro; (2) **Neossolo (params. estado)**: a
   mesma rodada do estado, lida apenas nos pixels do Neossolo; (3) **Neossolo
   (params. próprios)**: rodada separada, com parâmetros próprios. No modo
-  2 rodadas, (2) e (3) são comparadas nos mesmos pixels: sólido = parâmetros do
+  Comparação Neossolo (params.), as leituras (2) e (3) são comparadas nos mesmos pixels: sólido = parâmetros do
   estado, tracejado = parâmetros próprios; a diferença isola o efeito dos
   parâmetros do modelo.
 - **Série anual:** média dos meses da janela em cada ano. Para `resp.1.`, que é

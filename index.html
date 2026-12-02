@@ -292,7 +292,7 @@
           <button type="button" data-class="estado">Estado</button>
           <button type="button" data-class="both">Estado + Neossolo</button>
           <button type="button" data-class="neossolo">Neossolo</button>
-          <button type="button" data-class="par" title="Neossolo com parâmetros do estado × Neossolo com parâmetros próprios, nos mesmos pixels">2 rodadas</button>
+          <button type="button" data-class="par" title="Compara o Neossolo com parâmetros do estado × o Neossolo com parâmetros próprios, nos mesmos pixels">Comparação Neossolo (params.)</button>
         </div>
       </div>
       <div class="fg fg-year">
@@ -376,7 +376,8 @@
         <ul>
           <li><strong>Variáveis:</strong> cada uma em gráfico próprio; nunca são misturadas.</li>
           <li><strong>Estados:</strong> um, dois ou os três; séries sobrepostas com cor por estado.</li>
-          <li><strong>Classe:</strong> só estado, estado + Neossolo, só Neossolo, ou <strong>2 rodadas</strong>
+          <li><strong>Classe:</strong> só estado, estado + Neossolo, só Neossolo, ou
+            <strong>Comparação Neossolo (params.)</strong>
             (Neossolo com parâmetros do estado × Neossolo com parâmetros próprios, nos mesmos pixels;
             os parâmetros próprios são a linha tracejada).</li>
           <li><strong>Ano:</strong> um ano específico ou todos; <strong>meses:</strong> mês único ou janela.</li>
@@ -416,7 +417,7 @@
           <li><strong>Neossolo (params. próprios)</strong> — rodada separada, feita apenas para o recorte
             de Neossolo, com parâmetros próprios.</li>
         </ul>
-        <p>No modo <strong>2 rodadas</strong>, as duas últimas são comparadas nos mesmos pixels:
+        <p>No modo <strong>Comparação Neossolo (params.)</strong>, as duas últimas são comparadas nos mesmos pixels:
           linha sólida = parâmetros do estado; linha tracejada = parâmetros próprios. A diferença
           entre elas isola o efeito dos parâmetros do modelo, sem diferença de área.</p>
       </div>
@@ -1339,7 +1340,7 @@
           : ""));
     if (f.classMode === "par"){
       hint += f.view === "maps"
-        ? " No modo 2 rodadas, os mapas mostram os recortes originais (Estado e Neossolo)."
+        ? " No modo Comparação Neossolo (params.), os mapas mostram os recortes originais (Estado e Neossolo)."
         : " Sólido: Neossolo com os parâmetros do estado (leitura da rodada do estado nessa área). Tracejado: Neossolo com parâmetros próprios (rodada separada).";
     }
     $("#filterHint").textContent = hint.trim();
