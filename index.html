@@ -306,6 +306,20 @@
   .mc-cell{margin:0}
   .mc-cell img{width:100%; height:auto; display:block; border:1px solid var(--border); border-radius:8px; background:var(--surface-2)}
   .mc-cell figcaption{font-size:10.5px; color:var(--text-secondary); margin-top:3px}
+  .sens-help{
+    margin:6px 0 4px; border:1px solid var(--border); border-radius:10px;
+    padding:8px 12px; background:var(--surface-2);
+  }
+  .sens-help summary{cursor:pointer; font-size:12.5px; font-weight:650}
+  .sens-help-body{font-size:12px; color:var(--text-secondary); margin-top:8px; max-width:1000px; line-height:1.45}
+  .sens-help-body ul{margin:6px 0 4px 18px; padding:0}
+  .sens-help-body li{margin-bottom:4px}
+  .sens-example{border-left:2px solid var(--accent); padding-left:8px; margin:8px 0 2px}
+  .sens-sub{font-size:11.5px; color:var(--text-secondary); margin:0 0 6px; max-width:1000px}
+  .sens-h{font-size:13.5px; margin:16px 0 2px; font-weight:650}
+  .sens-h span{font-weight:500; color:var(--text-secondary); font-size:11.5px; margin-left:6px}
+  .sens-neg{color:#b45309; font-weight:600}
+  .sens-pos{color:#0e7a5f; font-weight:600}
   .chart{width:100%}
   .chart-empty{padding:28px 10px; color:var(--text-secondary); font-size:13px; text-align:center}
 
@@ -1943,17 +1957,28 @@
         });
       });
     });
-    var body = rows.map(function(r){
-      var sigP = finite(r.sp.p) && r.sp.p < 0.05 ? " ★" : "";
-      var sigC = finite(r.scm.p) && r.scm.p < 0.05 ? " ★" : "";
+    function unitVal(v, x){ return fmt(conv(v, x)) + " " + unitOf(v); }
+    function sigMark(st){ return finite(st.p) && st.p < 0.05 ? " ★" : ""; }
+    function reading(d, p){
+      if (!finite(p) || p >= 0.05) return '<span class="muted">sem efeito claro</span>';
+      return finite(d) && d < 0
+        ? '<span class="sens-neg">▼ menor</span>'
+        : '<span class="sens-pos">▲ maior</span>';
+    }
+    var bodyP = rows.map(function(r){
       return '<tr><td>' + esc(r.v) + '</td><td>' + r.sc + '</td>' +
-        '<td>' + fmt(conv(r.v, r.dp)) + '</td>' +
+        '<td>' + unitVal(r.v, r.dp) + '</td>' +
         '<td>' + (finite(r.relP) ? nf1.format(r.relP) + "%" : "—") + '</td>' +
-        '<td>± ' + fmt(conv(r.v, r.sp.ci)) + '</td>' +
-        '<td>' + fmtP(r.sp.p) + sigP + '</td>' +
-        '<td>' + fmt(conv(r.v, r.dc)) + '</td>' +
+        '<td>± ' + unitVal(r.v, r.sp.ci) + '</td>' +
+        '<td>' + fmtP(r.sp.p) + sigMark(r.sp) + '</td>' +
+        '<td>' + reading(r.dp, r.sp.p) + '</td></tr>';
+    }).join("");
+    var bodyC = rows.map(function(r){
+      return '<tr><td>' + esc(r.v) + '</td><td>' + r.sc + '</td>' +
+        '<td>' + unitVal(r.v, r.dc) + '</td>' +
         '<td>' + (finite(r.relC) ? nf1.format(r.relC) + "%" : "—") + '</td>' +
-        '<td>' + fmtP(r.scm.p) + sigC + '</td></tr>';
+        '<td>' + fmtP(r.scm.p) + sigMark(r.scm) + '</td>' +
+        '<td>' + reading(r.dc, r.scm.p) + '</td></tr>';
     }).join("");
     var totRows = rows.map(function(r){
       var mB = avg(r.aB), mN = avg(r.aN), mC = avg(r.aC);
@@ -1963,22 +1988,60 @@
       return '<tr><td>' + esc(r.v) + '</td><td>' + r.sc + '</td>' +
         '<td>' + fmtTons(tE) + '</td><td>' + fmtTons(tN) + '</td><td>' + fmtTons(tC) + '</td></tr>';
     }).join("");
+    var sigP = rows.filter(function(r){ return finite(r.sp.p) && r.sp.p < 0.05; });
+    var neg = sigP.filter(function(r){ return finite(r.relP) && r.relP < 0; })
+      .sort(function(a, b){ return a.relP - b.relP; })[0];
+    var pos = sigP.filter(function(r){ return finite(r.relP) && r.relP > 0; })
+      .sort(function(a, b){ return b.relP - a.relP; })[0];
+    var sigC = rows.filter(function(r){ return finite(r.scm.p) && r.scm.p < 0.05; })
+      .sort(function(a, b){ return Math.abs(b.relC || 0) - Math.abs(a.relC || 0); })[0];
+    var summary = "Nas variáveis selecionadas, " + sigP.length + " de " + rows.length +
+      " combinações têm efeito significativo (★) na área do Neossolo.";
+    if (neg) summary += " Maior redução: " + neg.v + " " + neg.sc + " (" + nf1.format(neg.relP) + "%).";
+    if (pos) summary += " Maior aumento: " + pos.v + " " + pos.sc + " (+" + nf1.format(pos.relP) + "%).";
+    if (sigC) summary += " No estado inteiro, o maior efeito relativo é " + sigC.v + " " + sigC.sc +
+      " (" + nf1.format(sigC.relC) + "%).";
+    var ex = rows[0];
+    var example = ex
+      ? "Exemplo: em " + ex.sc + ", os parâmetros do Neossolo mudam " + ex.v + " em " +
+        unitVal(ex.v, ex.dp) + " (" + nf1.format(ex.relP) + "%) na própria área; no estado inteiro, o efeito é " +
+        unitVal(ex.v, ex.dc) + " (" + nf1.format(ex.relC) + "%)."
+      : "";
     var per = (ey === "all" ? "1960–2024" : ey) + " · " + monthsLabel(w);
     host.innerHTML = '<article class="dash-card sens-card">' +
       '<header class="dash-head"><div class="dash-title"><h3>Sensibilidade aos parâmetros do Neossolo' +
-      '<span class="title-code">Δ e significância</span></h3>' +
-      '<p class="dash-sub">' + per + ' · Δ na mesma pegada e Δ do cenário composto</p></div>' +
-      '<p class="dash-note">★ p &lt; 0,05. p e IC95% calculados sobre as médias anuais de 1960–2024 (aproximação normal); Δ e % referem-se ao período escolhido.</p></header>' +
-      '<div class="table-wrap"><table aria-label="Sensibilidade"><thead><tr>' +
-      '<th>Variável</th><th>Estado</th><th>Δ pegada</th><th>Δ %</th><th>IC95%</th><th>p</th>' +
-      '<th>Δ composto</th><th>Δ %</th><th>p</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
-      '<h4 class="sens-h">Totais de carbono (média 1960–2024)</h4>' +
+      '<span class="title-code">efeito e significância</span></h3>' +
+      '<p class="dash-sub">' + per + ' · quanto o resultado muda ao usar os parâmetros do Neossolo</p></div>' +
+      '<p class="dash-note">' + summary + '</p></header>' +
+      '<details class="sens-help" open><summary>Como ler esta tela</summary>' +
+      '<div class="sens-help-body">' +
+      '<p>O Neossolo tem duas leituras: a <strong>rodada do estado</strong> (parâmetros do estado aplicados à área do Neossolo) e a <strong>rodada própria</strong> (parâmetros ajustados ao Neossolo). Aqui medimos a diferença entre elas.</p>' +
+      '<ul>' +
+      '<li><strong>Efeito na área do Neossolo (Δ pegada):</strong> mesma área e mesmos pixels; Δ = rodada própria − rodada do estado. Δ negativo = os parâmetros do Neossolo estimam <em>menos</em> carbono.</li>' +
+      '<li><strong>Efeito no estado inteiro (Δ composto):</strong> estado com a área do Neossolo substituída pela rodada própria, menos o estado original.</li>' +
+      '<li><strong>Δ %:</strong> variação em relação à rodada do estado.</li>' +
+      '<li><strong>IC95%:</strong> margem de erro da média anual (1960–2024).</li>' +
+      '<li><strong>p:</strong> chance de o efeito ser acaso; <strong>★</strong> = p &lt; 0,05. “sem efeito claro” = p ≥ 0,05.</li>' +
+      '</ul>' +
+      '<p class="sens-example">' + example + '</p>' +
+      '</div></details>' +
+      '<h4 class="sens-h">1. Efeito na área do Neossolo <span>mesmos pixels</span></h4>' +
+      '<p class="sens-sub">Compara a rodada própria do Neossolo com a rodada do estado lida nessa mesma área.</p>' +
+      '<div class="table-wrap"><table aria-label="Efeito na área do Neossolo"><thead><tr>' +
+      '<th>Variável</th><th>Estado</th><th>Δ</th><th>Δ %</th><th>IC95%</th><th>p</th><th>Leitura</th>' +
+      '</tr></thead><tbody>' + bodyP + '</tbody></table></div>' +
+      '<h4 class="sens-h">2. Efeito no estado inteiro <span>cenário composto</span></h4>' +
+      '<p class="sens-sub">Compara o estado com a área do Neossolo substituída pela rodada própria contra o estado original.</p>' +
+      '<div class="table-wrap"><table aria-label="Efeito no estado inteiro"><thead><tr>' +
+      '<th>Variável</th><th>Estado</th><th>Δ</th><th>Δ %</th><th>p</th><th>Leitura</th>' +
+      '</tr></thead><tbody>' + bodyC + '</tbody></table></div>' +
+      '<h4 class="sens-h">3. Totais de carbono <span>média 1960–2024</span></h4>' +
+      '<p class="sens-sub">Média (g/m²) × área (km²) = toneladas de carbono; 1 g/m² × 1 km² = 1 t.</p>' +
       '<div class="table-wrap"><table aria-label="Totais de carbono"><thead><tr>' +
-      '<th>Variável</th><th>Estado</th><th>Estado</th><th>Neossolo</th><th>Composto</th>' +
+      '<th>Variável</th><th>UF</th><th>Estado (t)</th><th>Neossolo (t)</th><th>Composto (t)</th>' +
       '</tr></thead><tbody>' + totRows + '</tbody></table></div>' +
-      '<p class="table-note">Δ pegada = Neossolo (params. próprios) − Neossolo (params. estado), mesmos pixels; ' +
-      'Δ composto = estado com Neossolo sobreposto − estado. Unidades: ' +
-      't/ha quando ativo; totais sempre em toneladas (1 g/m² × 1 km² = 1 t).</p>' +
+      '<p class="table-note">p e IC95% sobre as médias anuais de 1960–2024 (aproximação normal); Δ e % no período escolhido. ' +
+      'Unidades: t/ha quando ativo; totais sempre em toneladas.</p>' +
       '</article>';
   }
 
